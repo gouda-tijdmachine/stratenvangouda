@@ -187,6 +187,13 @@ een link.)
   secrets `FTPS_HOST` / `FTPS_GEBRUIKER` / `FTPS_WACHTWOORD` nog kloppen
   (Settings → Secrets and variables → Actions).
 
+## Documentatie
+
+- `docs/ONTWERP.md` — technisch ontwerp en techniekstack (RFP §8.1).
+- `docs/PERFORMANCE.md` — uitkomst van de performancetoets met meetopstelling (RFP §8.1).
+- `docs/TOEGANKELIJKHEID.md` — WCAG 2.2 AA-rapportage en bekende afwijkingen.
+- `docs/PROJECT-BRIEFING.md` — scope, eisen en API-bevindingen.
+
 ## Bekende beperkingen / openstaande punten
 
 - De API-lijst bevat enkele **dubbele identifiers** en één straat **zonder
