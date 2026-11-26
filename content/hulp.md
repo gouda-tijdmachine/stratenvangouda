@@ -20,4 +20,4 @@ Daarna vindt u de app bij uw andere apps. Wilt u de straatpagina's en de kaart o
 
 ## Werkt er iets niet?
 
-Neem contact op via [info@diegoude.nl](mailto:info@diegoude.nl).
+Neem contact op via [stratenvangouda@diegoude.nl](mailto:stratenvangouda@diegoude.nl).

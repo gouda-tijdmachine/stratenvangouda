@@ -18,4 +18,4 @@ Deze website gebruikt geen tracking-cookies en geen advertenties. Webstatistieke
 
 ## Contact
 
-Vragen of aanvullingen over de inhoud? Neem contact op via [info@diegoude.nl](mailto:info@diegoude.nl).
+Vragen of aanvullingen over de inhoud? Neem contact op via [stratenvangouda@diegoude.nl](mailto:stratenvangouda@diegoude.nl).
