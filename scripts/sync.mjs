@@ -77,6 +77,29 @@ function slugify(naam) {
     .replace(/^-+|-+$/g, "");
 }
 
+/**
+ * Vertaalde archiefteksten uit een detailrecord, als
+ * `{ en: { genoemdNaar, ligging, problematisch }, de: {...}, fr: {...} }`.
+ * Lege of ontbrekende velden worden weggelaten (de API levert ze als null).
+ */
+const VERTAALDE_VELDEN = {
+  genoemdNaar: "genoemd_naar",
+  ligging: "ligging",
+  problematisch: "problematisch",
+};
+function leesVertalingen(detail) {
+  const uit = {};
+  for (const taal of ["en", "de", "fr"]) {
+    for (const [veld, apiVeld] of Object.entries(VERTAALDE_VELDEN)) {
+      const waarde = detail?.[`${apiVeld}_${taal}`];
+      if (typeof waarde === "string" && waarde.trim()) {
+        (uit[taal] ??= {})[veld] = waarde;
+      }
+    }
+  }
+  return uit;
+}
+
 /** naam_alt komt soms als string, soms als array met één komma-gescheiden string */
 function normaliseerAltNamen(...bronnen) {
   const namen = new Set();
@@ -221,6 +244,10 @@ async function volledigeSync(respons) {
       // Slechts ~42 straten hebben een waarde; de rest blijft null.
       problematisch: detail?.problematisch ?? null,
       ligging: detail?.ligging ?? null,
+      // Vertalingen van de archiefteksten (API-velden genoemd_naar_en/_de/_fr,
+      // ligging_*, problematisch_*). Alleen gevulde velden bewaren; de site
+      // valt per veld terug op de Nederlandse tekst.
+      vertalingen: leesVertalingen(detail),
       // Buurt(en) waarin de straat ligt (RFP §4.3 "wijk"; de API levert dit als
       // detailveld `buurten`, een array — lang niet elke straat heeft een waarde).
       buurten: Array.isArray(detail?.buurten)
@@ -315,7 +342,8 @@ async function volledigeSync(respons) {
       vermeldingen TEXT,
       sinds TEXT,
       buurten TEXT,
-      geometry TEXT
+      geometry TEXT,
+      vertalingen TEXT
     );
     CREATE TABLE afbeeldingen (
       straat_identifier TEXT NOT NULL,
@@ -336,7 +364,7 @@ async function volledigeSync(respons) {
     CREATE TABLE meta (sleutel TEXT PRIMARY KEY, waarde TEXT);
   `);
   const voegStraatToe = db.prepare(
-    "INSERT INTO straten VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    "INSERT INTO straten VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
   );
   const voegAfbeeldingToe = db.prepare(
     "INSERT INTO afbeeldingen VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
@@ -347,7 +375,8 @@ async function volledigeSync(respons) {
       s.identifier, s.slug, s.naam, s.type, JSON.stringify(s.altNamen),
       s.genoemdNaar, s.problematisch, s.ligging, s.vermeldingen, s.sinds,
       JSON.stringify(s.buurten ?? []),
-      s.geometry ? JSON.stringify(s.geometry) : null
+      s.geometry ? JSON.stringify(s.geometry) : null,
+      JSON.stringify(s.vertalingen ?? {})
     );
     s.afbeeldingen.forEach((a, i) => {
       voegAfbeeldingToe.run(

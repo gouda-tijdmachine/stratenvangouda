@@ -1,5 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
+import { STANDAARDTAAL, type Taal } from "@/lib/teksten";
+
+/** Archiefvelden die de API ook in het Engels, Duits en Frans levert. */
+export type VertaaldVeld = "genoemdNaar" | "ligging" | "problematisch";
 
 export type Straat = {
   identifier: string;
@@ -14,6 +18,8 @@ export type Straat = {
   sinds: string | null;
   buurten: string[];
   geometry: GeoJSON.Geometry | null;
+  /** Vertaalde archiefteksten per taal; alleen gevulde velden. */
+  vertalingen: Partial<Record<Taal, Partial<Record<VertaaldVeld, string>>>>;
 };
 
 export type Afbeelding = {
@@ -60,7 +66,28 @@ function naarStraat(rij: any): Straat {
         : rij.sinds ?? null,
     buurten: JSON.parse(rij.buurten ?? "[]"),
     geometry: rij.geometry ? JSON.parse(rij.geometry) : null,
+    // Kolom bestaat pas sinds de sync die vertalingen opslaat; een oudere
+    // cache.db levert undefined en dan valt alles terug op het Nederlands.
+    vertalingen: rij.vertalingen ? JSON.parse(rij.vertalingen) : {},
   };
+}
+
+/**
+ * Archieftekst in de gevraagde taal: de vertaling uit de API als die er is,
+ * anders de Nederlandse tekst. `lang` is "nl" wanneer op een anderstalige
+ * pagina toch de Nederlandse tekst getoond wordt (WCAG 3.1.2), anders
+ * undefined (de tekst is dan in de taal van de pagina).
+ */
+export function archiefTekst(
+  straat: Straat,
+  veld: VertaaldVeld,
+  taal: Taal
+): { tekst: string; lang: "nl" | undefined } | null {
+  const vertaling = taal === STANDAARDTAAL ? undefined : straat.vertalingen[taal]?.[veld];
+  if (vertaling) return { tekst: vertaling, lang: undefined };
+  const origineel = straat[veld];
+  if (!origineel) return null;
+  return { tekst: origineel, lang: taal === STANDAARDTAAL ? undefined : "nl" };
 }
 
 /** Alle huidige straten (voor kaart, zoekindex en sitemap). */

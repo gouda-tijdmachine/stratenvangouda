@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   afbeeldingenVoorStraat,
   alleSlugs,
+  archiefTekst,
   fotoId,
   straatViaSlug,
   SITE_URL,
@@ -55,11 +56,11 @@ export function straatMetadata({ taal, slug }: Props): Metadata {
   const ogAfbeelding = recentste?.image ?? recentste?.thumbnail ?? OG_STANDAARD;
   return {
     title: straat.naam,
-    description: samenvatting(straat.genoemdNaar, taal),
+    description: samenvatting(archiefTekst(straat, "genoemdNaar", taal)?.tekst ?? null, taal),
     alternates: alternatieven(taal, `/straat/${slug}/`),
     openGraph: {
       title: titelMetSite(straat.naam, taal),
-      description: samenvatting(straat.genoemdNaar, taal),
+      description: samenvatting(archiefTekst(straat, "genoemdNaar", taal)?.tekst ?? null, taal),
       url: pad(taal, `/straat/${slug}/`),
       type: "article",
       locale: teksten(taal).ogLocale,
@@ -87,9 +88,13 @@ export function StraatPagina({ taal, slug }: Props) {
   const straat = straatViaSlug(slug);
   if (!straat) notFound();
   const t = teksten(taal);
-  // Archiefinhoud (beschrijving, ligging, buurtnamen) is altijd Nederlands:
-  // op anderstalige pagina's als zodanig markeren (WCAG 3.1.2).
+  // Archiefinhoud: beschrijving, ligging en duiding in de taal van de pagina
+  // als de API een vertaling levert, anders Nederlands met lang="nl"
+  // (WCAG 3.1.2). Buurtnamen zijn eigennamen en blijven Nederlands.
   const archiefTaal = taal === "nl" ? undefined : "nl";
+  const genoemdNaar = archiefTekst(straat, "genoemdNaar", taal);
+  const ligging = archiefTekst(straat, "ligging", taal);
+  const problematisch = archiefTekst(straat, "problematisch", taal);
 
   const alleFotos = afbeeldingenVoorStraat(straat.identifier);
   // Alleen de eerste batch in de HTML; de rest wordt lazy geladen (FotoStrip)
@@ -113,7 +118,7 @@ export function StraatPagina({ taal, slug }: Props) {
     "@type": "Place",
     name: straat.naam,
     alternateName: straat.altNamen.length ? straat.altNamen : undefined,
-    description: samenvatting(straat.genoemdNaar, taal),
+    description: samenvatting(genoemdNaar?.tekst ?? null, taal),
     url: `${SITE_URL}${pad(taal, `/straat/${slug}/`)}`,
     inLanguage: taal,
     geo: punt
@@ -146,9 +151,9 @@ export function StraatPagina({ taal, slug }: Props) {
               </span>
             )}
           </div>
-          {straat.ligging && (
-            <p className={stijl.ligging} lang={archiefTaal}>
-              {straat.ligging}
+          {ligging && (
+            <p className={stijl.ligging} lang={ligging.lang}>
+              {ligging.tekst}
             </p>
           )}
           {straat.buurten.length > 0 && (
@@ -161,8 +166,8 @@ export function StraatPagina({ taal, slug }: Props) {
           )}
         </header>
 
-        {straat.genoemdNaar ? (
-          <LeesMeer tekst={straat.genoemdNaar} lang={archiefTaal} />
+        {genoemdNaar ? (
+          <LeesMeer tekst={genoemdNaar.tekst} lang={genoemdNaar.lang} />
         ) : (
           <p className={stijl.geenTekst}>{t.geenBeschrijving}</p>
         )}
@@ -170,10 +175,10 @@ export function StraatPagina({ taal, slug }: Props) {
         {/* Gevoelige duiding bij een beladen straatnaam (API v1.10.0):
             bewust als aparte rubriek na de "genoemd naar"-tekst. Slechts ~42
             straten hebben hier een waarde. */}
-        {straat.problematisch && (
+        {problematisch && (
           <section className={stijl.problematisch}>
             <h2 className={stijl.problematischKop}>{t.beladenStraatnaam}</h2>
-            <LeesMeer tekst={straat.problematisch} lang={archiefTaal} />
+            <LeesMeer tekst={problematisch.tekst} lang={problematisch.lang} />
           </section>
         )}
 
