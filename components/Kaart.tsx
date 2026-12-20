@@ -121,7 +121,10 @@ export default function Kaart({
   onGereed,
   ref,
 }: Props) {
-  const { t } = useTaal();
+  const { t, pad } = useTaal();
+  // Via een ref: de klik-handlers worden eenmalig bij het laden gebonden.
+  const padRef = useRef(pad);
+  padRef.current = pad;
   const containerRef = useRef<HTMLDivElement>(null);
   const kaartRef = useRef<LeafletMap | null>(null);
   // Bronvermelding in de gekozen taal. Via een ref, zodat de kaart bij een
@@ -204,7 +207,7 @@ export default function Kaart({
               laagPerSlug.current[slug] = laag as Polyline;
               laag.bindTooltip(naam, { sticky: true, direction: "top" });
               laag.on("click", () => {
-                window.location.href = `/straat/${slug}/`;
+                window.location.href = padRef.current(`/straat/${slug}/`);
               });
               laag.on("mouseover", () =>
                 (laag as L.Path).setStyle({ weight: 8, opacity: 1 })
@@ -359,7 +362,7 @@ export default function Kaart({
           laagPerSlug.current[slug] = laag as Polyline;
           laag.bindTooltip(naam, { sticky: true, direction: "top" });
           laag.on("click", () => {
-            window.location.href = `/straat/${slug}/`;
+            window.location.href = padRef.current(`/straat/${slug}/`);
           });
           laag.on("mouseover", () =>
             (laag as L.Path).setStyle({ weight: 8, opacity: 1 })

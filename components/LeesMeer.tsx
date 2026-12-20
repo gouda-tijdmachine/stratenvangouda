@@ -12,18 +12,25 @@ const GRENS = 420;
  * de aparte duiding bij problematische straatnamen, API-veld `problematisch`
  * sinds v1.10.0). Geen tabellen.
  */
-export default function LeesMeer({ tekst }: { tekst: string }) {
+export default function LeesMeer({
+  tekst,
+  lang,
+}: {
+  tekst: string;
+  /** Taal van de tekst zelf, als die afwijkt van de pagina (archief: "nl"). */
+  lang?: string;
+}) {
   const { t } = useTaal();
   const [open, setOpen] = useState(false);
-  const lang = tekst.length > GRENS;
+  const teLang = tekst.length > GRENS;
 
   const zichtbaar =
-    !lang || open ? tekst : `${tekst.slice(0, GRENS).trimEnd()}…`;
+    !teLang || open ? tekst : `${tekst.slice(0, GRENS).trimEnd()}…`;
 
   return (
     <div>
       {zichtbaar.split(/\n\n+/).map((alinea, i) => (
-        <p key={i} className={stijl.alinea}>
+        <p key={i} className={stijl.alinea} lang={lang}>
           {alinea.split("\n").map((regel, j, regels) => (
             <Fragment key={j}>
               {regel}
@@ -32,7 +39,7 @@ export default function LeesMeer({ tekst }: { tekst: string }) {
           ))}
         </p>
       ))}
-      {lang && (
+      {teLang && (
         <button
           type="button"
           className={stijl.toggle}

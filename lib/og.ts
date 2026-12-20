@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { OG_STANDAARD } from "./straten";
-import { SITENAAM, teksten } from "./teksten";
+import { teksten, type Taal } from "./teksten";
 
 /**
  * Open Graph/Twitter-metadata met de vaste Die Goude-deelafbeelding en een
@@ -9,19 +9,22 @@ import { SITENAAM, teksten } from "./teksten";
  * og:url "/" van de root-layout erven en bij delen naar de startpagina wijzen
  * in plaats van naar de pagina zelf.
  */
-export function deelMetadata(opts: {
-  url: string;
-  title: string;
-  description: string;
-}): Pick<Metadata, "openGraph" | "twitter"> {
+export function deelMetadata(
+  taal: Taal,
+  opts: {
+    url: string;
+    title: string;
+    description: string;
+  }
+): Pick<Metadata, "openGraph" | "twitter"> {
   return {
     openGraph: {
       title: opts.title,
       description: opts.description,
       url: opts.url,
       type: "website",
-      locale: teksten().ogLocale,
-      siteName: SITENAAM,
+      locale: teksten(taal).ogLocale,
+      siteName: teksten(taal).siteNaam,
       images: [{ url: OG_STANDAARD, width: 1200, height: 630 }],
     },
     twitter: { card: "summary_large_image", images: [OG_STANDAARD] },

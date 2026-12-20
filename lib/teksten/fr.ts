@@ -19,6 +19,10 @@ const MAANDEN = [
 /** Français. */
 const fr = {
   // --- Site algemeen ---
+  siteNaam: "Rues de Gouda",
+  korteNaam: "Rues de Gouda",
+  manifestBeschrijving:
+    "Découvrez l'origine, la signification et l'histoire des noms de rues de Gouda.",
   siteOndertitel: "l'histoire derrière chaque nom de rue",
   siteBeschrijving:
     "Découvrez l'origine des noms de rues de Gouda : provenance, signification et images historiques, proposées par la société historique Die Goude et les archives régionales Streekarchief Midden-Holland.",
@@ -29,7 +33,8 @@ const fr = {
   ),
 
   // --- Homepage ---
-  welkom: "Bienvenue sur Straten van Gouda",
+  welkom: "Bienvenue sur Rues de Gouda",
+  alleStratenLink: "Voir toutes les rues (par ordre alphabétique)",
   sluiten: "Fermer",
   introTekst:
     "Découvrez l'histoire derrière chaque nom de rue de Gouda. Touchez une rue sur la carte ou lancez une recherche ci-dessous.",
@@ -93,7 +98,7 @@ const fr = {
     "La Gouda Tijdmachine ne propose pas encore de description de l'origine de ce nom de rue.",
   beladenStraatnaam: "Nom de rue controversé",
   straatSamenvatting:
-    "Découvrez l'origine et l'histoire de ce nom de rue de Gouda sur Straten van Gouda.",
+    "Découvrez l'origine et l'histoire de ce nom de rue de Gouda sur Rues de Gouda.",
   altNamenLabel: "Autres noms et graphies",
   ookBekendAls: "Également appelée",
   nogNamen: (aantal) =>

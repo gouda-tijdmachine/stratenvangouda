@@ -42,7 +42,7 @@ At runtime in the browser there is no backend: client components `fetch()` the p
 
 ## Two data-access paths (don't confuse them)
 
-- **Server-side (build time):** `lib/straten.ts` — a synchronous, read-only `node:sqlite` singleton. Used by Server Components (`app/**/page.tsx`, `sitemap.ts`) via `alleStraten()`, `straatViaSlug()`, `afbeeldingenVoorStraat()`. All queries filter `type != 'verdwenen'` (disappeared streets are synced but hidden — v2 scope).
+- **Server-side (build time):** `lib/straten.ts` — a synchronous, read-only `node:sqlite` singleton. Used by Server Components (`app/_paginas/*.tsx`, `sitemap.ts`) via `alleStraten()`, `straatViaSlug()`, `afbeeldingenVoorStraat()`. All queries filter `type != 'verdwenen'` (disappeared streets are synced but hidden — v2 scope).
 - **Client-side (browser):** `lib/zoekindex.ts` and `lib/fotos.ts` — `"use client"` modules that `fetch()` the JSON in `public/data/` and cache the promise. Search/GPS/photo-strip logic lives here.
 
 ## Rendering conventions
@@ -52,7 +52,8 @@ At runtime in the browser there is no backend: client components `fetch()` the p
 - Photos are split: the first batch (~12) is inlined in the page HTML for immediate paint; the rest lazy-load via `lib/fotos.ts`.
 - Static-export constraints (`next.config.ts`): `output: "export"`, `trailingSlash: true`, `images.unoptimized`. **Always use trailing-slash internal links** (e.g. `/straat/${slug}/`) and never use `next/image` optimization or any feature that needs a Node server.
 - Path alias: `@/*` → repo root.
-- **No hardcoded UI text.** Every label, aria-label, message and metadata string lives in `lib/teksten/{nl,en,de,fr}.ts` (shape in `lib/teksten/types.ts`, each file `satisfies Teksten`, so a missing key in any language fails `tsc`). Server Components use `teksten()` from `@/lib/teksten` (renders in `STANDAARDTAAL` = `nl`); Client Components use `useTaal()` from `@/lib/taal`, which falls back to `STANDAARDTAAL` outside a `TaalProvider` (only the homepage has one). Add new keys to all four languages. There is no language in the URL yet, so the export is Dutch-only.
+- **Four languages, language in the URL.** Dutch at the current URLs (`app/(nl)/`), English/German/French under `/en/`, `/de/`, `/fr/` (`app/[taal]/`, `generateStaticParams` over `ANDERE_TALEN`). Each tree has its own root layout (so `<html lang>` is right in the static HTML); page code lives once in `app/_paginas/` and the route files are thin wrappers that pass `taal`. One shared 404: `app/global-not-found.tsx` (`experimental.globalNotFound`), which picks the language client-side from the path.
+- **No hardcoded UI text.** Every label, aria-label, message and metadata string lives in `lib/teksten/{nl,en,de,fr}.ts` (shape in `lib/teksten/types.ts`, each file `satisfies Teksten`, so a missing key in any language fails `tsc`). Server Components use `teksten(taal)`; Client Components use `useTaal()` (`t`, `taal`, `pad`). **Every internal link goes through `pad()`** so navigation keeps the language. Add new keys to all four languages. Archive content (API text) stays Dutch and gets `lang="nl"` on non-Dutch pages.
 
 ## API quirks (all handled in scripts/sync.mjs — preserve this handling)
 
@@ -82,5 +83,5 @@ The RFP `wijk` (neighbourhood) is delivered by the detail endpoint as **`buurten
 ## Constraints to respect
 
 - **No external CDNs, no Google Fonts, no Google Analytics** — all JS/CSS/fonts/icons are bundled locally (contractual requirement). The only permitted external runtime requests are PDOK map tiles and IIIF/Memorix images.
-- Static-only content editing: `content/colofon.md` and `content/hulp.md` are plain Markdown rendered at build time (`lib/markdown.ts`) so Die Goude editors can maintain them without a developer.
+- Static-only content editing: `content/colofon.md` and `content/hulp.md` (plus `.en.md`, `.de.md`, `.fr.md` translations) are plain Markdown rendered at build time (`lib/markdown.ts`) so Die Goude editors can maintain them without a developer.
 - Target **WCAG 2.2 AA**. The map canvas lines aren't individually keyboard-focusable by design; the search field is the accessible alternative.

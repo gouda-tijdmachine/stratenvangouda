@@ -70,8 +70,8 @@ Legenda: ✅ voldoet · 🟡 voldoet met kanttekening · ⚠️ aandachtspunt/af
 
 | Criterium | Status | Toelichting |
 |---|---|---|
-| 3.1.1 Taal van de pagina | ✅ | `<html lang="nl">` (uit `STANDAARDTAAL` in `lib/teksten/`); op de homepage zet de `TaalProvider` `lang` op de gekozen taal. |
-| 3.1.2 Taal van onderdelen | 🟡 | Taalnamen in de taalkiezer op de homepage hebben een eigen `lang`-attribuut. Kanttekening: bij een andere taal dan Nederlands op de homepage blijven straatnamen en archiefinhoud Nederlands zonder `lang="nl"` per fragment. |
+| 3.1.1 Taal van de pagina | ✅ | Elke taalversie heeft een eigen URL en root-layout, dus `<html lang="nl">`, `"en"`, `"de"` of `"fr"` staat al in de statische HTML. Alleen de gedeelde 404-pagina zet `lang` in de browser op basis van het pad. |
+| 3.1.2 Taal van onderdelen | ✅ | Taalnamen in de taalkiezer hebben een eigen `lang`-attribuut. Op Engelse, Duitse en Franse pagina's is de Nederlandstalige archiefinhoud (beschrijving, beladen-duiding, ligging, buurtnamen, fototitels en -rechten) gemarkeerd met `lang="nl"`. Straatnamen zijn eigennamen en krijgen geen apart `lang`. |
 | 3.2.x Voorspelbaar | ✅ | Geen context­wisseling bij focus; navigatie consistent. |
 | 3.3.2 Labels/instructies | ✅ | Zoekveld heeft een gekoppeld (screenreader-)label; de sorteer-keuzelijst is gelabeld; icon-knoppen hebben `aria-label`. |
 | 3.3.7 Overbodige invoer (**WCAG 2.2**) | ➖ | Geen formulieren met herhaalde invoer. |

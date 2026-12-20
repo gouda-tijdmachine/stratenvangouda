@@ -1,24 +1,23 @@
 "use client";
 
 /**
- * Taalkeuze aan de client-kant. De teksten zelf staan in lib/teksten/ (ook
- * bruikbaar in Server Components); dit bestand voegt alleen de gekozen taal
- * toe: React-context, voorkeur in localStorage en `<html lang>`.
+ * Taal aan de client-kant. De taal van een pagina staat in de URL ("/" is
+ * Nederlands, "/en/", "/de/", "/fr/" de andere talen) en komt via de
+ * root-layout als prop binnen; de teksten zelf staan in lib/teksten/.
  *
- * Alleen de homepage zit in een TaalProvider. Daarbuiten geeft useTaal() de
- * STANDAARDTAAL terug, zodat elke Client Component hetzelfde patroon gebruikt
- * en vanzelf meegaat zodra een pagina wel een provider krijgt. De inhoud uit
- * het archief (straatbeschrijvingen, fototitels) blijft Nederlands.
+ * - `useTaal()` geeft `t` (teksten), `taal` en `pad()` voor interne links.
+ * - `setTaal()` onthoudt een expliciete keuze in localStorage en opent dezelfde
+ *   pagina in de nieuwe taal.
+ * - Buiten een TaalProvider (komt in de praktijk niet voor) geldt de
+ *   STANDAARDTAAL.
+ *
+ * Inhoud uit het archief (straatbeschrijvingen, fototitels) blijft Nederlands.
  */
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import {
   isTaal,
+  pad,
+  splitsPad,
   STANDAARDTAAL,
   TEKSTEN,
   type Taal,
@@ -27,45 +26,66 @@ import {
 
 export type { Taal, Teksten };
 
-type TaalContextType = { taal: Taal; setTaal: (t: Taal) => void; t: Teksten };
+const SLEUTEL = "taal";
+
+type TaalContextType = {
+  taal: Taal;
+  t: Teksten;
+  /** Intern pad in de huidige taal: pad("/straten/") → "/en/straten/". */
+  pad: (p: string) => string;
+  setTaal: (t: Taal) => void;
+};
+
+/** Expliciet gekozen taal uit een eerder bezoek, of null. */
+export function gekozenTaal(): Taal | null {
+  try {
+    const waarde = localStorage.getItem(SLEUTEL);
+    return isTaal(waarde) ? waarde : null;
+  } catch {
+    return null; // localStorage geblokkeerd
+  }
+}
+
+function wisselNaar(nieuw: Taal) {
+  try {
+    localStorage.setItem(SLEUTEL, nieuw);
+  } catch {
+    /* localStorage geblokkeerd: de keuze geldt dan alleen via de URL */
+  }
+  const [, kaal] = splitsPad(window.location.pathname);
+  window.location.href =
+    pad(nieuw, kaal) + window.location.search + window.location.hash;
+}
+
+function maakContext(taal: Taal): TaalContextType {
+  return {
+    taal,
+    t: TEKSTEN[taal],
+    pad: (p) => pad(taal, p),
+    setTaal: wisselNaar,
+  };
+}
+
+const CONTEXTEN = Object.fromEntries(
+  (Object.keys(TEKSTEN) as Taal[]).map((taal) => [taal, maakContext(taal)])
+) as Record<Taal, TaalContextType>;
+
 const TaalContext = createContext<TaalContextType | null>(null);
 
-export function TaalProvider({ children }: { children: ReactNode }) {
-  const [taal, setTaalState] = useState<Taal>(STANDAARDTAAL);
-
-  // Voorkeur uit een eerdere sessie herstellen (na hydratie, geen SSR-mismatch).
-  useEffect(() => {
-    const opgeslagen = localStorage.getItem("taal");
-    if (isTaal(opgeslagen)) setTaalState(opgeslagen);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = taal;
-  }, [taal]);
-
-  const setTaal = (nieuw: Taal) => {
-    setTaalState(nieuw);
-    try {
-      localStorage.setItem("taal", nieuw);
-    } catch {
-      /* localStorage kan geblokkeerd zijn; taal blijft dan sessiegebonden */
-    }
-  };
-
+export function TaalProvider({
+  taal,
+  children,
+}: {
+  taal: Taal;
+  children: ReactNode;
+}) {
   return (
-    <TaalContext.Provider value={{ taal, setTaal, t: TEKSTEN[taal] }}>
+    <TaalContext.Provider value={CONTEXTEN[taal]}>
       {children}
     </TaalContext.Provider>
   );
 }
 
-// Buiten een TaalProvider: vaste STANDAARDTAAL, taal wisselen kan daar niet.
-const STANDAARD_CONTEXT: TaalContextType = {
-  taal: STANDAARDTAAL,
-  setTaal: () => {},
-  t: TEKSTEN[STANDAARDTAAL],
-};
-
 export function useTaal(): TaalContextType {
-  return useContext(TaalContext) ?? STANDAARD_CONTEXT;
+  return useContext(TaalContext) ?? CONTEXTEN[STANDAARDTAAL];
 }

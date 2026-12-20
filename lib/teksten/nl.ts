@@ -19,6 +19,10 @@ const MAANDEN = [
 /** Nederlands: de brontaal van de site. */
 const nl = {
   // --- Site algemeen ---
+  siteNaam: "Straten van Gouda",
+  korteNaam: "Straten Gouda",
+  manifestBeschrijving:
+    "Ontdek de herkomst, betekenis en geschiedenis van Goudse straatnamen.",
   siteOndertitel: "de geschiedenis achter elke straatnaam",
   siteBeschrijving:
     "Ontdek waar Goudse straatnamen vandaan komen: herkomst, betekenis en historisch beeldmateriaal, verzorgd door Historische Vereniging Die Goude en het Streekarchief Midden-Holland.",
@@ -28,6 +32,7 @@ const nl = {
 
   // --- Homepage ---
   welkom: "Welkom bij Straten van Gouda",
+  alleStratenLink: "Bekijk alle straten (alfabetisch)",
   sluiten: "Sluiten",
   introTekst:
     "Ontdek de geschiedenis achter elke Goudse straatnaam. Tik op een straat op de kaart of zoek hieronder.",

@@ -35,7 +35,7 @@ export default function OfflineDownload({
   open: boolean;
   onClose: () => void;
 }) {
-  const { t } = useTaal();
+  const { t, pad } = useTaal();
   const [status, setStatus] = useState<Status>("idle");
   const [pct, setPct] = useState(0);
   const dialoogRef = useRef<HTMLDivElement>(null);
@@ -65,7 +65,8 @@ export default function OfflineDownload({
       // Eigen origin (pagina's + data): normale fetch. De miniaturen worden
       // bewust niet mee-opgeslagen — die laden extern van de beeldbank.
       await pool(
-        manifest.local,
+        // Pagina's in de huidige taal; databestanden zijn taalonafhankelijk.
+        manifest.local.map((url) => (url.startsWith("/data/") ? url : pad(url))),
         8,
         async (url) => {
           try {

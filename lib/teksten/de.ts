@@ -19,6 +19,10 @@ const MAANDEN = [
 /** Deutsch. */
 const de = {
   // --- Site algemeen ---
+  siteNaam: "Straßen von Gouda",
+  korteNaam: "Straßen Gouda",
+  manifestBeschrijving:
+    "Entdecken Sie Herkunft, Bedeutung und Geschichte der Straßennamen von Gouda.",
   siteOndertitel: "die Geschichte hinter jedem Straßennamen",
   siteBeschrijving:
     "Entdecken Sie, woher die Straßennamen von Gouda stammen: Herkunft, Bedeutung und historisches Bildmaterial, bereitgestellt vom Geschichtsverein Die Goude und dem Regionalarchiv Streekarchief Midden-Holland.",
@@ -27,7 +31,8 @@ const de = {
   datum: maakDatum(MAANDEN, (dag, maand, jaar) => `${dag}. ${maand} ${jaar}`),
 
   // --- Homepage ---
-  welkom: "Willkommen bei Straten van Gouda",
+  welkom: "Willkommen bei Straßen von Gouda",
+  alleStratenLink: "Alle Straßen ansehen (alphabetisch)",
   sluiten: "Schließen",
   introTekst:
     "Entdecken Sie die Geschichte hinter jedem Straßennamen in Gouda. Tippen Sie auf eine Straße auf der Karte oder suchen Sie unten.",
@@ -91,7 +96,7 @@ const de = {
     "Zur Herkunft dieses Straßennamens ist in der Gouda Tijdmachine noch keine Beschreibung verfügbar.",
   beladenStraatnaam: "Umstrittener Straßenname",
   straatSamenvatting:
-    "Entdecken Sie Herkunft und Geschichte dieses Straßennamens in Gouda auf Straten van Gouda.",
+    "Entdecken Sie Herkunft und Geschichte dieses Straßennamens in Gouda auf Straßen von Gouda.",
   altNamenLabel: "Alternative Namen und Schreibweisen",
   ookBekendAls: "Auch bekannt als",
   nogNamen: (aantal) =>

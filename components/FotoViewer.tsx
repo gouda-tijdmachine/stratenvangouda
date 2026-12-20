@@ -25,7 +25,9 @@ export default function FotoViewer({
   straatNaam: string;
   slug: string;
 }) {
-  const { t } = useTaal();
+  const { t, taal, pad } = useTaal();
+  // Titel, maker en rechten komen Nederlandstalig uit het archief.
+  const archiefTaal = taal === "nl" ? undefined : "nl";
   const [fotos, setFotos] = useState<Foto[]>(eerste ? [eerste] : []);
   const [geladen, setGeladen] = useState(totaal <= 1);
   const [index, setIndex] = useState(0);
@@ -112,7 +114,7 @@ export default function FotoViewer({
     <div className={stijl.scherm}>
       <header className={stijl.kop}>
         <h1 className="alleen-screenreader">{t.beeldmateriaalVan(straatNaam)}</h1>
-        <a href={`/straat/${slug}/`} className={stijl.terug}>
+        <a href={pad(`/straat/${slug}/`)} className={stijl.terug}>
           ← {straatNaam}
         </a>
         <span className={stijl.teller} aria-live="polite">
@@ -159,9 +161,17 @@ export default function FotoViewer({
       </div>
 
       <footer className={stijl.bron}>
-        {foto.titel && <p className={stijl.bronTitel}>{foto.titel}</p>}
+        {foto.titel && (
+          <p className={stijl.bronTitel} lang={archiefTaal}>
+            {foto.titel}
+          </p>
+        )}
         {bron && <p className={stijl.bronRegel}>{bron}</p>}
-        {foto.rechten && <p className={stijl.bronRegel}>{foto.rechten}</p>}
+        {foto.rechten && (
+          <p className={stijl.bronRegel} lang={archiefTaal}>
+            {foto.rechten}
+          </p>
+        )}
         {foto.inventarisnummer && (
           <p className={stijl.bronRegel}>
             {t.inventarisnummer}: {foto.inventarisnummer}

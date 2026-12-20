@@ -148,33 +148,61 @@ npm run serve  # de statische export uit out/ lokaal serveren
 Statische teksten bewerken: `content/colofon.md` en `content/hulp.md`
 (gewone Markdown; wijzigingen zijn zichtbaar na een nieuwe build).
 
-### Teksten en vertalingen
+### Talen en vertalingen
 
-Alle vaste UI-teksten (knoppen, labels, aria-labels, meldingen, metadata)
-staan in een woordenboek in `lib/teksten/`, één bestand per taal: `nl.ts`,
-`en.ts`, `de.ts` en `fr.ts`. De vorm staat in `lib/teksten/types.ts`.
-Componenten bevatten geen vaste teksten meer.
+De site is er in vier talen. Elke pagina wordt per taal statisch gebouwd:
 
-- **Server Components** (pagina's, metadata): `const t = teksten();` uit
-  `@/lib/teksten`. Die renderen in `STANDAARDTAAL` (`"nl"`).
-- **Client Components**: `const { t } = useTaal();` uit `@/lib/taal`. Binnen
-  een `TaalProvider` (nu alleen de homepage) volgt dat de gekozen taal;
-  daarbuiten geeft `useTaal()` de `STANDAARDTAAL`.
-- **Nieuwe tekst**: sleutel toevoegen aan `types.ts` en aan alle vier de
-  taalbestanden. Elk taalbestand eindigt op `satisfies Teksten`, dus de build
-  (`npx tsc --noEmit`) faalt als een taal een sleutel mist. Teksten met een
-  variabele of meervoud zijn functies, bijv. `sinds(jaar)` of `aantalStraten(n)`.
+| Taal | URL's |
+|---|---|
+| Nederlands | zonder voorvoegsel: `/`, `/straat/breevaarthoek/`, `/hulp/` |
+| Engels, Duits, Frans | `/en/…`, `/de/…`, `/fr/…` |
 
-Wat nog **niet** meertalig werkt:
+- **Routing**: twee route-trees met elk een eigen root-layout:
+  `app/(nl)/` (Nederlands) en `app/[taal]/` (en/de/fr, via
+  `generateStaticParams`). De pagina-code zelf staat één keer in
+  `app/_paginas/`; de route-bestanden zijn dunne wrappers. Eén 404 voor beide
+  in `app/global-not-found.tsx` (kiest de taal in de browser uit het pad).
+- **Teksten**: alle vaste UI-teksten (knoppen, labels, aria-labels,
+  meldingen, metadata, merknaam) staan in `lib/teksten/`, één bestand per taal
+  (`nl.ts`, `en.ts`, `de.ts`, `fr.ts`); de vorm staat in `types.ts`.
+  Componenten bevatten geen vaste teksten.
+  - Server Components: `teksten(taal)` uit `@/lib/teksten`, met `taal` uit de
+    route.
+  - Client Components: `const { t, taal, pad } = useTaal();` uit `@/lib/taal`.
+  - Interne links altijd via `pad(...)` (bijv. `pad("/straten/")` →
+    `/en/straten/`), zodat navigeren de taal niet terugzet.
+  - Nieuwe tekst: sleutel toevoegen aan `types.ts` en aan alle vier de
+    taalbestanden. Elk taalbestand eindigt op `satisfies Teksten`, dus de build
+    faalt als een taal een sleutel mist. Teksten met een variabele of meervoud
+    zijn functies, bijv. `sinds(jaar)` of `aantalStraten(n)`.
+- **Hulp en colofon**: `content/hulp.md` (Nederlands) en `content/hulp.en.md`,
+  `hulp.de.md`, `hulp.fr.md`; idem voor colofon. Ontbreekt een vertaling, dan
+  verschijnt de Nederlandse tekst.
+- **Taalkeuze**: de taalkiezer rechtsboven op de homepage
+  (`components/TaalWissel.tsx`) opent dezelfde pagina in de andere taal en
+  onthoudt de keuze (localStorage). Bij binnenkomst op een homepage gaat een
+  eerder gemaakte keuze voor; zonder keuze stuurt de Nederlandse homepage door
+  naar de eerste taal uit de browservoorkeur (`navigator.languages`, dezelfde
+  lijst als de Accept-Language-header) als dat en/de/fr is. Zoekmachines
+  worden niet doorgestuurd; zij vinden de taalversies via `hreflang` en de
+  sitemap.
+- **Webmanifest** (PWA): per taal, `/manifest.webmanifest` en
+  `/{taal}/manifest.webmanifest` (`app/_paginas/manifest.ts`).
 
-- Er is geen taal in de URL (bijv. `/en/straat/...`). De statische export is
-  daardoor alleen Nederlands, er zijn geen `hreflang`-links en zonder
-  JavaScript is alles Nederlands. Alleen de homepage wisselt client-side van
-  taal, via de taalkiezer rechtsboven (`components/TaalWissel.tsx`). Een
-  gekozen taal geldt niet op de straat-, foto- en stratenpagina's.
-- Inhoud uit de Gouda Tijdmachine (straatbeschrijvingen, ligging, fototitels),
-  `content/colofon.md`, `content/hulp.md` en `public/manifest.webmanifest`
-  zijn alleen Nederlands.
+Wat **niet** vertaald wordt of nog niet werkt:
+
+- Inhoud uit de Gouda Tijdmachine (straatbeschrijvingen, ligging, buurtnamen,
+  fototitels, rechten) is alleen Nederlands. Op anderstalige pagina's staat
+  die met `lang="nl"` gemarkeerd; ook de meta-beschrijving van een straat
+  (de "genoemd naar"-tekst) is Nederlands.
+- De taalkiezer staat alleen op de homepage, niet op straat- of hulppagina's.
+- Doorsturen gebeurt in de browser (de site is statisch, er is geen server die
+  de Accept-Language-header leest): de Nederlandse homepage is heel even
+  zichtbaar voordat de doorverwijzing volgt.
+- Wie eerder zelf Nederlands koos en een gedeelde link naar `/en/` (de
+  Engelse homepage) opent, gaat naar `/`. Gedeelde links naar andere pagina's
+  (bijv. `/en/straat/…`) worden niet omgeleid.
+- De offline-download slaat de pagina's van de huidige taal op.
 
 ## Beheer door Die Goude (zonder ontwikkelaar)
 
@@ -192,8 +220,9 @@ Wat nog **niet** meertalig werkt:
 
 ### 2. Colofon en hulp zelf aanpassen (RFP §6.5)
 
-De teksten staan als Markdown in `content/colofon.md` en `content/hulp.md`.
-Op GitHub: open het bestand → potlood-icoon (**Edit**) → pas de tekst aan →
+De teksten staan als Markdown in `content/colofon.md` en `content/hulp.md`
+(Nederlands). De vertalingen staan ernaast als `colofon.en.md`, `.de.md` en
+`.fr.md` (idem voor hulp); pas die mee aan als de inhoud wijzigt. Op GitHub: open het bestand → potlood-icoon (**Edit**) → pas de tekst aan →
 **Commit changes** naar `main`. Start daarna de uitrol zoals bij stap 1; na
 ~een uur staat de nieuwe tekst live. (Markdown = platte tekst met eenvoudige
 opmaak: `##` voor een kop, `-` voor een opsomming, `[tekst](https://…)` voor
@@ -228,9 +257,9 @@ een link.)
   ARK-identifier** ("Cinqe erf"); het sync-script dedupliceert en slaat
   detailloze straten met alleen kaartinformatie op. Gemeld bij Gouda Tijdmachine.
 - **Verdwenen straten** worden al gesynchroniseerd maar niet getoond (v2 in het RFP).
-- **Meertaligheid** is voorbereid (alle UI-teksten in vier talen in
-  `lib/teksten/`), maar de site wordt alleen in het Nederlands geëxporteerd.
-  Zie "Teksten en vertalingen" onder Ontwikkeling.
+- **Meertaligheid**: alle UI-teksten, hulp en colofon zijn in vier talen;
+  de archiefinhoud blijft Nederlands. Zie "Talen en vertalingen" onder
+  Ontwikkeling.
 - De kaartlijnen zijn met de canvas-renderer niet per stuk met het toetsenbord
   focusbaar; het zoekveld is het volwaardige, toegankelijke alternatief. Zie het
   toegankelijkheidsoverzicht (`docs/TOEGANKELIJKHEID.md`) voor de volledige

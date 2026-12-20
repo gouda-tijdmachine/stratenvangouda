@@ -16,24 +16,28 @@ import LeesMeer from "@/components/LeesMeer";
 import MarkeerBezocht from "@/components/MarkeerBezocht";
 import StraatKaart from "@/components/StraatKaart";
 import { deringSorteerwaarde } from "@/lib/datum";
-import { teksten, titelMetSite } from "@/lib/teksten";
+import {
+  alternatieven,
+  pad,
+  teksten,
+  titelMetSite,
+  type Taal,
+} from "@/lib/teksten";
 import stijl from "./straat.module.css";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
+/** Alle straat-slugs, voor generateStaticParams in beide route-trees. */
+export function straatParams() {
   return alleSlugs().map((slug) => ({ slug }));
 }
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { taal: Taal; slug: string };
 
-function samenvatting(tekst: string | null): string {
-  const basis = tekst ?? teksten().straatSamenvatting;
+function samenvatting(tekst: string | null, taal: Taal): string {
+  const basis = tekst ?? teksten(taal).straatSamenvatting;
   return basis.length > 155 ? `${basis.slice(0, 152).trimEnd()}…` : basis;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+export function straatMetadata({ taal, slug }: Props): Metadata {
   const straat = straatViaSlug(slug);
   if (!straat) return {};
   // Deelafbeelding (OpenGraph, bijv. LinkedIn): de meest recente foto van deze
@@ -51,14 +55,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogAfbeelding = recentste?.image ?? recentste?.thumbnail ?? OG_STANDAARD;
   return {
     title: straat.naam,
-    description: samenvatting(straat.genoemdNaar),
-    alternates: { canonical: `/straat/${slug}/` },
+    description: samenvatting(straat.genoemdNaar, taal),
+    alternates: alternatieven(taal, `/straat/${slug}/`),
     openGraph: {
-      title: titelMetSite(straat.naam),
-      description: samenvatting(straat.genoemdNaar),
-      url: `/straat/${slug}/`,
+      title: titelMetSite(straat.naam, taal),
+      description: samenvatting(straat.genoemdNaar, taal),
+      url: pad(taal, `/straat/${slug}/`),
       type: "article",
-      locale: teksten().ogLocale,
+      locale: teksten(taal).ogLocale,
       images: [ogAfbeelding],
     },
     twitter: { card: "summary_large_image", images: [ogAfbeelding] },
@@ -79,11 +83,13 @@ function centroid(geometry: GeoJSON.Geometry | null): [number, number] | null {
   return [som[0] / punten.length, som[1] / punten.length];
 }
 
-export default async function StraatPagina({ params }: Props) {
-  const { slug } = await params;
+export function StraatPagina({ taal, slug }: Props) {
   const straat = straatViaSlug(slug);
   if (!straat) notFound();
-  const t = teksten();
+  const t = teksten(taal);
+  // Archiefinhoud (beschrijving, ligging, buurtnamen) is altijd Nederlands:
+  // op anderstalige pagina's als zodanig markeren (WCAG 3.1.2).
+  const archiefTaal = taal === "nl" ? undefined : "nl";
 
   const alleFotos = afbeeldingenVoorStraat(straat.identifier);
   // Alleen de eerste batch in de HTML; de rest wordt lazy geladen (FotoStrip)
@@ -107,8 +113,9 @@ export default async function StraatPagina({ params }: Props) {
     "@type": "Place",
     name: straat.naam,
     alternateName: straat.altNamen.length ? straat.altNamen : undefined,
-    description: samenvatting(straat.genoemdNaar),
-    url: `${SITE_URL}/straat/${slug}/`,
+    description: samenvatting(straat.genoemdNaar, taal),
+    url: `${SITE_URL}${pad(taal, `/straat/${slug}/`)}`,
+    inLanguage: taal,
     geo: punt
       ? { "@type": "GeoCoordinates", latitude: punt[1], longitude: punt[0] }
       : undefined,
@@ -139,19 +146,23 @@ export default async function StraatPagina({ params }: Props) {
               </span>
             )}
           </div>
-          {straat.ligging && <p className={stijl.ligging}>{straat.ligging}</p>}
+          {straat.ligging && (
+            <p className={stijl.ligging} lang={archiefTaal}>
+              {straat.ligging}
+            </p>
+          )}
           {straat.buurten.length > 0 && (
             <p className={stijl.buurt}>
               <span className={stijl.buurtLabel}>
                 {t.buurtLabel(straat.buurten.length)}
               </span>{" "}
-              {straat.buurten.join(", ")}
+              <span lang={archiefTaal}>{straat.buurten.join(", ")}</span>
             </p>
           )}
         </header>
 
         {straat.genoemdNaar ? (
-          <LeesMeer tekst={straat.genoemdNaar} />
+          <LeesMeer tekst={straat.genoemdNaar} lang={archiefTaal} />
         ) : (
           <p className={stijl.geenTekst}>{t.geenBeschrijving}</p>
         )}
@@ -162,7 +173,7 @@ export default async function StraatPagina({ params }: Props) {
         {straat.problematisch && (
           <section className={stijl.problematisch}>
             <h2 className={stijl.problematischKop}>{t.beladenStraatnaam}</h2>
-            <LeesMeer tekst={straat.problematisch} />
+            <LeesMeer tekst={straat.problematisch} lang={archiefTaal} />
           </section>
         )}
 
@@ -171,7 +182,7 @@ export default async function StraatPagina({ params }: Props) {
         </div>
 
         <div className={stijl.blok}>
-          <DeelKnop titel={titelMetSite(straat.naam)} />
+          <DeelKnop titel={titelMetSite(straat.naam, taal)} />
         </div>
 
         {/* Kaartje met de straat gemarkeerd: na de tekst, vóór de afbeeldingen. */}

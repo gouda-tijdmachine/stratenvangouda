@@ -15,7 +15,7 @@ type Item = { naam: string; slug: string; alt: string; buurten: string[] };
  * daarnaast kan op buurt (RFP §4.3 "wijk") worden gefilterd.
  */
 export default function StratenLijst({ lijst }: { lijst: Item[] }) {
-  const { t } = useTaal();
+  const { t, pad } = useTaal();
   const [term, setTerm] = useState("");
   const [buurt, setBuurt] = useState("");
 
@@ -107,7 +107,7 @@ export default function StratenLijst({ lijst }: { lijst: Item[] }) {
             <ul className={stijl.lijst}>
               {items.map((s) => (
                 <li key={s.slug}>
-                  <a className={stijl.link} href={`/straat/${s.slug}/`}>
+                  <a className={stijl.link} href={pad(`/straat/${s.slug}/`)}>
                     {s.naam}
                   </a>
                 </li>

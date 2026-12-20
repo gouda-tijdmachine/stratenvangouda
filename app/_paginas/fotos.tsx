@@ -3,43 +3,40 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
   afbeeldingenVoorStraat,
-  alleSlugs,
   fotoId,
   straatViaSlug,
 } from "@/lib/straten";
 import FotoViewer from "@/components/FotoViewer";
 import { deelMetadata } from "@/lib/og";
-import { teksten, titelMetSite } from "@/lib/teksten";
+import {
+  alternatieven,
+  pad,
+  teksten,
+  titelMetSite,
+  type Taal,
+} from "@/lib/teksten";
 
-export const dynamicParams = false;
+type Props = { taal: Taal; slug: string };
 
-export function generateStaticParams() {
-  return alleSlugs().map((slug) => ({ slug }));
-}
-
-type Props = { params: Promise<{ slug: string }> };
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+export function fotosMetadata({ taal, slug }: Props): Metadata {
   const straat = straatViaSlug(slug);
   if (!straat) return {};
-  const t = teksten();
+  const t = teksten(taal);
   const beschrijving = t.fotosBeschrijving(straat.naam);
   return {
     title: t.beeldmateriaalVan(straat.naam),
     description: beschrijving,
     // Fotoselectie gaat via ?foto=; alleen de basispagina indexeren
-    alternates: { canonical: `/straat/${slug}/fotos/` },
-    ...deelMetadata({
-      url: `/straat/${slug}/fotos/`,
-      title: titelMetSite(t.beeldmateriaalVan(straat.naam)),
+    alternates: alternatieven(taal, `/straat/${slug}/fotos/`),
+    ...deelMetadata(taal, {
+      url: pad(taal, `/straat/${slug}/fotos/`),
+      title: titelMetSite(t.beeldmateriaalVan(straat.naam), taal),
       description: beschrijving,
     }),
   };
 }
 
-export default async function FotosPagina({ params }: Props) {
-  const { slug } = await params;
+export function FotosPagina({ slug }: Props) {
   const straat = straatViaSlug(slug);
   if (!straat) notFound();
 

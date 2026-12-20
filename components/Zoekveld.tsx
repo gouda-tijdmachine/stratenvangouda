@@ -11,7 +11,7 @@ type Props = {
 };
 
 export default function Zoekveld({ onLocate }: Props) {
-  const { t } = useTaal();
+  const { t, pad } = useTaal();
   const [term, setTerm] = useState("");
   const [index, setIndex] = useState<IndexItem[] | null>(null);
   const [suggesties, setSuggesties] = useState<IndexItem[]>([]);
@@ -41,7 +41,7 @@ export default function Zoekveld({ onLocate }: Props) {
   }, []);
 
   const gaNaar = (item: IndexItem) => {
-    window.location.href = `/straat/${item.s}/`;
+    window.location.href = pad(`/straat/${item.s}/`);
   };
 
   const toetsen = (e: React.KeyboardEvent) => {

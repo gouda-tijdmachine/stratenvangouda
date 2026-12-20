@@ -11,6 +11,12 @@ export type Taal = "nl" | "en" | "de" | "fr";
 
 export type Teksten = {
   // --- Site algemeen ---
+  /** Merknaam in deze taal ("Straten van Gouda", "Streets of Gouda"…). */
+  siteNaam: string;
+  /** Korte naam onder het app-icoon (webmanifest short_name). */
+  korteNaam: string;
+  /** Beschrijving in het webmanifest. */
+  manifestBeschrijving: string;
   /** Ondertitel achter de sitenaam in de standaard-<title>. */
   siteOndertitel: string;
   siteBeschrijving: string;
@@ -22,6 +28,7 @@ export type Teksten = {
 
   // --- Homepage (StartScherm, Zoekveld, GpsKnop, OfflineDownload) ---
   welkom: string;
+  alleStratenLink: string;
   sluiten: string;
   introTekst: string;
   introHint: string;

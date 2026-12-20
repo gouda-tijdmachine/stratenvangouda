@@ -28,7 +28,7 @@ export default function FotoStrip({
   totaal: number;
   slug: string;
 }) {
-  const { t } = useTaal();
+  const { t, taal, pad } = useTaal();
   const [alle, setAlle] = useState<Foto[] | null>(null);
   const [aantalZichtbaar, setAantalZichtbaar] = useState(eerste.length);
   const [sortering, setSortering] = useState<Sortering>("archief");
@@ -110,7 +110,7 @@ export default function FotoStrip({
         {gesorteerd.slice(0, aantalZichtbaar).map((foto) => (
           <li key={foto.id}>
             <a
-              href={`/straat/${slug}/fotos/?foto=${foto.id}`}
+              href={pad(`/straat/${slug}/fotos/?foto=${foto.id}`)}
               className={stijl.tegel}
             >
               {foto.thumbnail ? (
@@ -119,6 +119,8 @@ export default function FotoStrip({
                 <img
                   src={foto.thumbnail}
                   alt={foto.titel ?? t.historischeAfbeelding}
+                  // Fototitels komen Nederlandstalig uit het archief.
+                  lang={foto.titel && taal !== "nl" ? "nl" : undefined}
                   loading="lazy"
                   width={200}
                   height={200}

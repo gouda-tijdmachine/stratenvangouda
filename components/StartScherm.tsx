@@ -13,7 +13,8 @@ import {
   verdwenenVoorkeur,
   zetVerdwenenVoorkeur,
 } from "@/lib/bezocht";
-import { useTaal } from "@/lib/taal";
+import { gekozenTaal, useTaal } from "@/lib/taal";
+import { pad as taalPad, voorkeurTaal } from "@/lib/teksten";
 import { useModaal } from "@/lib/useModaal";
 import stijl from "./StartScherm.module.css";
 
@@ -24,8 +25,26 @@ import stijl from "./StartScherm.module.css";
  * interacteert. Onderin een vaste balk (Zoek · Buurt · Hulp · Colofon); "Zoek"
  * heropent de introkaart.
  */
+// Zoekmachines niet doorsturen: die moeten elke taalversie op haar eigen URL
+// zien (hreflang), niet "/" als Engels indexeren.
+const BOT = /bot|crawl|spider|slurp|lighthouse|headless/i;
+
 export default function StartScherm() {
-  const { t } = useTaal();
+  const { t, taal, pad } = useTaal();
+
+  // Taal bij binnenkomst op de homepage: een eerder expliciet gekozen taal
+  // (taalkiezer, localStorage) gaat voor; zonder keuze bepaalt op de
+  // Nederlandse homepage de taalvoorkeur van de browser (navigator.languages,
+  // dezelfde lijst als de Accept-Language-header) of we doorsturen.
+  useEffect(() => {
+    if (BOT.test(navigator.userAgent)) return;
+    const doel =
+      gekozenTaal() ??
+      (taal === "nl" ? voorkeurTaal(navigator.languages ?? [navigator.language]) : null);
+    if (doel && doel !== taal) {
+      window.location.replace(taalPad(doel, "/") + window.location.hash);
+    }
+  }, [taal]);
   const [introOpen, setIntroOpen] = useState(true);
   // Zodra de intro één keer gesloten is (of de bezoeker de kaart aanraakt),
   // keert de drift niet meer terug — ook niet als "Zoek" de kaart heropent.
@@ -244,7 +263,7 @@ export default function StartScherm() {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <h1 className={stijl.titel}>Straten van Gouda</h1>
+        <h1 className={stijl.titel}>{t.siteNaam}</h1>
         <p className={stijl.ondertitel}>{t.introTekst}</p>
         <button
           type="button"
@@ -270,8 +289,8 @@ export default function StartScherm() {
         </div>
         <Zoekveld onLocate={toonOpKaart} />
         <p className={stijl.hint}>{t.introHint}</p>
-        <a href="/straten/" className={stijl.allesLink}>
-          Bekijk alle straten (alfabetisch)
+        <a href={pad("/straten/")} className={stijl.allesLink}>
+          {t.alleStratenLink}
         </a>
         {isPWA && (
           <button
@@ -343,7 +362,7 @@ export default function StartScherm() {
           {t.verdwenen}
         </button>
 
-        <a href="/hulp/" className={stijl.tab}>
+        <a href={pad("/hulp/")} className={stijl.tab}>
           <svg
             aria-hidden="true"
             width="22"
@@ -361,7 +380,7 @@ export default function StartScherm() {
           {t.hulp}
         </a>
 
-        <a href="/colofon/" className={stijl.tab}>
+        <a href={pad("/colofon/")} className={stijl.tab}>
           <svg
             aria-hidden="true"
             width="22"

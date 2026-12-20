@@ -28,7 +28,7 @@ export default function GpsKnop({
   label,
   onStart,
 }: Props) {
-  const { t } = useTaal();
+  const { t, pad } = useTaal();
   const [open, setOpen] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<string | null>(null);
@@ -147,7 +147,7 @@ export default function GpsKnop({
               <ul className={stijl.lijst}>
                 {resultaten.map(({ item, afstand }) => (
                   <li key={item.s}>
-                    <a href={`/straat/${item.s}/`} className={stijl.link}>
+                    <a href={pad(`/straat/${item.s}/`)} className={stijl.link}>
                       <span>
                         {item.n}
                         {item.v && <span className={stijl.tag}>{t.verdwenen}</span>}
