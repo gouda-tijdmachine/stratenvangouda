@@ -9,7 +9,7 @@
   "scripts": {
     "sync": "node scripts/sync.mjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/ruim-export-op.mjs",
     "serve": "npx serve out"
   },
   "dependencies": {

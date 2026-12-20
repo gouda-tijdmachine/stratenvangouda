@@ -101,8 +101,9 @@ jobs:
 
       # Spiegelt out/ naar de webmap in twee passes. Pass 1 (--ignore-time)
       # vergelijkt op grootte: elke build geeft alle bestanden nieuwe tijd-
-      # stempels, dus op tijd vergelijken zou dagelijks alle ~30k bestanden
-      # opnieuw uploaden (ruim anderhalf uur over FTP). Nadeel: HTML-pagina's
+      # stempels, dus op tijd vergelijken zou dagelijks alle bestanden
+      # opnieuw uploaden. (Sinds de vier talen ~11k bestanden; de ongebruikte
+      # RSC-.txt-payloads verwijdert scripts/ruim-export-op.mjs al bij de build.) Nadeel: HTML-pagina's
       # houden bij een nieuwe build vaak dezelfde grootte (alleen de build-id/
       # chunk-hash in de verwijzingen wijzigt) en worden dan overgeslagen —
       # daardoor bleef de homepage naar oude chunks verwijzen. Pass 2 uploadt

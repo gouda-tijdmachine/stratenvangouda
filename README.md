@@ -34,8 +34,8 @@ Gouda Tijdmachine Straatnamen API          (dagelijks, `npm run sync`)
   data/cache.db (SQLite)  ──►  public/data/straten.geojson  (kaart)
         │                      public/data/index.json       (zoeken + GPS)
         ▼  `npm run build`
-  out/  (statische site: homepage, ±1200 straatpagina's, fotopagina's,
-         colofon, hulp, sitemap.xml)
+  out/  (statische site in 4 talen: homepage, ±1200 straatpagina's,
+         fotopagina's, colofon, hulp, sitemap.xml; ~11.000 bestanden)
         ▼
   webserver Die Goude (nginx/Apache), tijdens bezoek laden alleen
   kaarttegels (PDOK) en beelden (IIIF Streekarchief / Tijdmachine) extern
@@ -53,6 +53,14 @@ npm ci                 # afhankelijkheden installeren
 npm run sync           # data ophalen → data/cache.db + public/data/
 npm run build          # statische site genereren → out/
 ```
+
+`npm run build` draait na `next build` ook `scripts/ruim-export-op.mjs`. Dat
+verwijdert de RSC-payloads (`index.txt`, `__next.*.txt`) uit `out/`: die zijn
+alleen nodig voor client-side navigatie via `next/link`, die de site niet
+gebruikt (alle links zijn gewone `<a>`). Met vier talen zijn het ruim
+110.000 bestanden (91% van de export) die anders elke uitrol mee over FTPS
+zouden gaan. Gebruik je ooit `next/link` of `useRouter().push`, haal dan deze
+stap weg.
 
 De inhoud van `out/` kan door elke webserver geserveerd worden. Voorbeeld
 nginx-locatie:
@@ -257,6 +265,11 @@ een link.)
   ARK-identifier** ("Cinqe erf"); het sync-script dedupliceert en slaat
   detailloze straten met alleen kaartinformatie op. Gemeld bij Gouda Tijdmachine.
 - **Verdwenen straten** worden al gesynchroniseerd maar niet getoond (v2 in het RFP).
+- **Uitrol-duur**: elke uitrol uploadt alle ~10.600 HTML-pagina's opnieuw
+  (pass 2 van de FTPS-mirror). Geschat ~40 minuten; nog niet gemeten met de
+  vier talen. Op de server staan nog RSC-`.txt`-bestanden van eerdere uitrollen
+  (de mirror verwijdert niets); ze zijn onschadelijk en kunnen eenmalig met de
+  hand weg.
 - **Meertaligheid**: alle UI-teksten, hulp en colofon zijn in vier talen;
   de archiefinhoud blijft Nederlands. Zie "Talen en vertalingen" onder
   Ontwikkeling.
