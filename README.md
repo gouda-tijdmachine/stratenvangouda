@@ -170,7 +170,8 @@ Wat nog **niet** meertalig werkt:
 - Er is geen taal in de URL (bijv. `/en/straat/...`). De statische export is
   daardoor alleen Nederlands, er zijn geen `hreflang`-links en zonder
   JavaScript is alles Nederlands. Alleen de homepage wisselt client-side van
-  taal, en de taalkiezer (`components/TaalWissel.tsx`) is verborgen.
+  taal, via de taalkiezer rechtsboven (`components/TaalWissel.tsx`). Een
+  gekozen taal geldt niet op de straat-, foto- en stratenpagina's.
 - Inhoud uit de Gouda Tijdmachine (straatbeschrijvingen, ligging, fototitels),
   `content/colofon.md`, `content/hulp.md` en `public/manifest.webmanifest`
   zijn alleen Nederlands.

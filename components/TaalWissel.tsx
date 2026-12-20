@@ -107,7 +107,7 @@ export default function TaalWissel() {
                 }}
               >
                 <Vlag taal={o.taal} />
-                <span>{o.naam}</span>
+                <span lang={o.taal}>{o.naam}</span>
               </button>
             </li>
           ))}

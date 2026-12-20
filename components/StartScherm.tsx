@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Kaart, { type KaartHandle, BASISKAARTEN } from "./Kaart";
 import Zoekveld from "./Zoekveld";
 import GpsKnop from "./GpsKnop";
-// import TaalWissel from "./TaalWissel"; // Taalkiezer voorlopig verborgen
+import TaalWissel from "./TaalWissel";
 import OfflineDownload from "./OfflineDownload";
 import { type IndexItem } from "@/lib/zoekindex";
 import {
@@ -209,11 +209,9 @@ export default function StartScherm() {
         </svg>
       </button>
 
-      {/* Taalkiezer voorlopig verborgen.
       <div className={stijl.taalHoek}>
         <TaalWissel />
       </div>
-      */}
 
       <div
         className={`${stijl.scrim} ${introOpen ? stijl.scrimOpen : ""}`}
