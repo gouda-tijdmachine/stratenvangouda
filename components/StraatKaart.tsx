@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap } from "leaflet";
+import { useTaal } from "@/lib/taal";
 
 // Zelfde PDOK BRT-achtergrondkaart als de hoofdkaart (components/Kaart.tsx).
 const PDOK_TILES =
   "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png";
-const ATTRIBUTIE = 'Kaart: <a href="https://www.pdok.nl">Kadaster / PDOK</a>';
+const PDOK_BRON = '<a href="https://www.pdok.nl">Kadaster / PDOK</a>';
 const GOUDA_CENTRUM: [number, number] = [52.0115, 4.7105];
 
 type Props = {
@@ -20,8 +21,10 @@ type Props = {
  * en wordt dus pas in een effect geladen (net als components/Kaart.tsx).
  */
 export default function StraatKaart({ geometry, naam }: Props) {
+  const { t } = useTaal();
   const containerRef = useRef<HTMLDivElement>(null);
   const kaartRef = useRef<LeafletMap | null>(null);
+  const attributie = `${t.kaartBron}: ${PDOK_BRON}`;
 
   useEffect(() => {
     if (!geometry) return;
@@ -41,7 +44,7 @@ export default function StraatKaart({ geometry, naam }: Props) {
       kaartRef.current = kaart;
       L.control.zoom({ position: "topright" }).addTo(kaart);
       L.tileLayer(PDOK_TILES, {
-        attribution: ATTRIBUTIE,
+        attribution: attributie,
         maxZoom: 19,
         minZoom: 11,
       }).addTo(kaart);
@@ -64,7 +67,7 @@ export default function StraatKaart({ geometry, naam }: Props) {
       kaartRef.current?.remove();
       kaartRef.current = null;
     };
-  }, [geometry, naam]);
+  }, [geometry, naam, attributie]);
 
   if (!geometry) return null;
 
@@ -72,7 +75,7 @@ export default function StraatKaart({ geometry, naam }: Props) {
     <div
       ref={containerRef}
       role="region"
-      aria-label={`Kaart met ${naam} gemarkeerd`}
+      aria-label={t.kaartMetStraat(naam)}
       style={{
         height: "240px",
         width: "100%",

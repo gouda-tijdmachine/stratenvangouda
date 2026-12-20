@@ -70,7 +70,7 @@ Legenda: ✅ voldoet · 🟡 voldoet met kanttekening · ⚠️ aandachtspunt/af
 
 | Criterium | Status | Toelichting |
 |---|---|---|
-| 3.1.1 Taal van de pagina | ✅ | `<html lang="nl">`. |
+| 3.1.1 Taal van de pagina | ✅ | `<html lang="nl">` (uit `STANDAARDTAAL` in `lib/teksten/`); op de homepage zet de `TaalProvider` `lang` op de gekozen taal. |
 | 3.1.2 Taal van onderdelen | ✅ | Inhoud is uniform Nederlands; de meertalige kiezer is uitgeschakeld. (Bij heractivering `lang`-attributen op anderstalige fragmenten toevoegen.) |
 | 3.2.x Voorspelbaar | ✅ | Geen context­wisseling bij focus; navigatie consistent. |
 | 3.3.2 Labels/instructies | ✅ | Zoekveld heeft een gekoppeld (screenreader-)label; de sorteer-keuzelijst is gelabeld; icon-knoppen hebben `aria-label`. |

@@ -52,6 +52,7 @@ At runtime in the browser there is no backend: client components `fetch()` the p
 - Photos are split: the first batch (~12) is inlined in the page HTML for immediate paint; the rest lazy-load via `lib/fotos.ts`.
 - Static-export constraints (`next.config.ts`): `output: "export"`, `trailingSlash: true`, `images.unoptimized`. **Always use trailing-slash internal links** (e.g. `/straat/${slug}/`) and never use `next/image` optimization or any feature that needs a Node server.
 - Path alias: `@/*` → repo root.
+- **No hardcoded UI text.** Every label, aria-label, message and metadata string lives in `lib/teksten/{nl,en,de,fr}.ts` (shape in `lib/teksten/types.ts`, each file `satisfies Teksten`, so a missing key in any language fails `tsc`). Server Components use `teksten()` from `@/lib/teksten` (renders in `STANDAARDTAAL` = `nl`); Client Components use `useTaal()` from `@/lib/taal`, which falls back to `STANDAARDTAAL` outside a `TaalProvider` (only the homepage has one). Add new keys to all four languages. There is no language in the URL yet, so the export is Dutch-only.
 
 ## API quirks (all handled in scripts/sync.mjs — preserve this handling)
 

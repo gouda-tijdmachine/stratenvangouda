@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { renderContent } from "@/lib/markdown";
 import { deelMetadata } from "@/lib/og";
+import { teksten, titelMetSite } from "@/lib/teksten";
 
-const beschrijving =
-  "Uitleg over het gebruik van StratenVanGouda.nl: zoeken, de kaart, straten in uw buurt en het bekijken van historisch beeldmateriaal.";
+const t = teksten();
+
+const beschrijving = t.hulpBeschrijving;
 
 export const metadata: Metadata = {
-  title: "Hulp",
+  title: t.hulp,
   description: beschrijving,
   alternates: { canonical: "/hulp/" },
   ...deelMetadata({
     url: "/hulp/",
-    title: "Hulp — Straten van Gouda",
+    title: titelMetSite(t.hulp),
     description: beschrijving,
   }),
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTaal } from "@/lib/taal";
 import stijl from "./AltNamen.module.css";
 
 const EERSTE_AANTAL = 6;
@@ -10,6 +11,7 @@ const EERSTE_AANTAL = 6;
  * hebben er 12+) een inklapbare weergave die op mobiel goed werkt (RFP §4.3).
  */
 export default function AltNamen({ namen }: { namen: string[] }) {
+  const { t } = useTaal();
   const [open, setOpen] = useState(false);
   if (!namen.length) return null;
 
@@ -17,8 +19,8 @@ export default function AltNamen({ namen }: { namen: string[] }) {
   const rest = namen.length - EERSTE_AANTAL;
 
   return (
-    <section aria-label="Alternatieve namen en schrijfwijzen">
-      <h2 className={stijl.kop}>Ook bekend als</h2>
+    <section aria-label={t.altNamenLabel}>
+      <h2 className={stijl.kop}>{t.ookBekendAls}</h2>
       <ul className={stijl.lijst}>
         {zichtbaar.map((naam) => (
           <li key={naam} className={stijl.chip}>
@@ -33,7 +35,7 @@ export default function AltNamen({ namen }: { namen: string[] }) {
               aria-expanded={open}
               onClick={() => setOpen(true)}
             >
-              + nog {rest} {rest === 1 ? "naam" : "namen"}
+              {t.nogNamen(rest)}
             </button>
           </li>
         )}

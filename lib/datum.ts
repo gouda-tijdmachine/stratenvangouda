@@ -7,38 +7,25 @@
  * bewust géén "use client" — het zijn pure functies.
  */
 
-const MAANDEN = [
-  "januari",
-  "februari",
-  "maart",
-  "april",
-  "mei",
-  "juni",
-  "juli",
-  "augustus",
-  "september",
-  "oktober",
-  "november",
-  "december",
-];
+import { teksten, type Teksten } from "./teksten";
 
 /**
- * Leesbare Nederlandse datum: "24 november 1962", "mei 1963" of "1963".
- * Vrije/onbekende notaties worden onveranderd teruggegeven.
+ * Leesbare datum in de taal van `opmaak` (standaard de STANDAARDTAAL):
+ * "24 november 1962", "mei 1963" of "1963". Vrije/onbekende notaties worden
+ * onveranderd teruggegeven.
  */
-export function formatteerDatering(datering: string | null): string | null {
+export function formatteerDatering(
+  datering: string | null,
+  opmaak: Teksten["datum"] = teksten().datum
+): string | null {
   if (!datering) return null;
 
-  const vol = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datering);
-  if (vol) {
-    const maand = MAANDEN[Number(vol[2]) - 1];
-    if (maand) return `${Number(vol[3])} ${maand} ${vol[1]}`;
-  }
-
-  const maandJaar = /^(\d{4})-(\d{2})$/.exec(datering);
-  if (maandJaar) {
-    const maand = MAANDEN[Number(maandJaar[2]) - 1];
-    if (maand) return `${maand} ${maandJaar[1]}`;
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(datering);
+  if (m) {
+    const maand = Number(m[2]);
+    if (maand >= 1 && maand <= 12) {
+      return opmaak(m[1], maand, m[3] ? Number(m[3]) : undefined);
+    }
   }
 
   return datering; // "1963", "circa 1920", perioden, enz.

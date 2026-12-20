@@ -31,7 +31,7 @@ export const STANDAARDTAAL: Taal = "nl";
 /** Merknaam: in elke taal gelijk. */
 export const SITENAAM = "Straten van Gouda";
 
-/** "{titel} — Straten van Gouda", voor <title> en Open Graph. */
+/** Paginatitel plus sitenaam (vast scheidingsteken), voor <title> en Open Graph. */
 export const titelMetSite = (titel: string): string => `${titel} — ${SITENAAM}`;
 
 export function isTaal(waarde: unknown): waarde is Taal {

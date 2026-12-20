@@ -10,13 +10,13 @@ import type {
   Circle,
 } from "leaflet";
 import { bezochteSlugs } from "@/lib/bezocht";
+import { useTaal } from "@/lib/taal";
 
 // PDOK BRT-Achtergrondkaart (RFP §6.2): open data van het Kadaster, geen
 // Google Maps. Attributie verplicht.
 const PDOK_TILES =
   "https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png";
-const ATTRIBUTIE =
-  'Kaart: <a href="https://www.pdok.nl">Kadaster / PDOK</a>';
+const PDOK_BRON = '<a href="https://www.pdok.nl">Kadaster / PDOK</a>';
 const GOUDA_CENTRUM: [number, number] = [52.0115, 4.7105];
 const START_ZOOM = 16;
 
@@ -121,8 +121,15 @@ export default function Kaart({
   onGereed,
   ref,
 }: Props) {
+  const { t } = useTaal();
   const containerRef = useRef<HTMLDivElement>(null);
   const kaartRef = useRef<LeafletMap | null>(null);
+  // Bronvermelding in de gekozen taal. Via een ref, zodat de kaart bij een
+  // taalwissel niet opnieuw opgebouwd wordt (zie het effect op `attributie`).
+  const attributie = `${t.kaartBron}: ${PDOK_BRON}`;
+  const attributieRef = useRef(attributie);
+  attributieRef.current = attributie;
+  const pdokLaag = useRef<TileLayer | null>(null);
   // Straatlijnen op slug, plus de nu gemarkeerde lijn (voor het locator-knopje).
   const laagPerSlug = useRef<Record<string, Polyline>>({});
   const gemarkeerd = useRef<Polyline | null>(null);
@@ -287,8 +294,8 @@ export default function Kaart({
       // Zoomknoppen verticaal gecentreerd op de linkerrand (via CSS in
       // StartScherm.module.css), zodat ze niet achter de vaste onderbalk vallen.
       L.control.zoom({ position: "topleft" }).addTo(kaart);
-      L.tileLayer(PDOK_TILES, {
-        attribution: ATTRIBUTIE,
+      pdokLaag.current = L.tileLayer(PDOK_TILES, {
+        attribution: attributieRef.current,
         maxZoom: 19,
         minZoom: 11,
       }).addTo(kaart);
@@ -378,6 +385,18 @@ export default function Kaart({
       locatieCirkel.current = null;
     };
   }, []);
+
+  // Taalwissel: alleen de bronvermelding van de PDOK-laag bijwerken.
+  useEffect(() => {
+    const kaart = kaartRef.current;
+    const laag = pdokLaag.current;
+    if (!kaart || !laag) return;
+    const oud = laag.getAttribution?.();
+    if (oud === attributie) return;
+    if (oud) kaart.attributionControl?.removeAttribution(oud);
+    laag.options.attribution = attributie;
+    kaart.attributionControl?.addAttribution(attributie);
+  }, [attributie]);
 
   // Intro-drift + interactiedetectie. Draait alleen als de kaart klaar is en
   // `anim` aan staat. De beweging is een puur CSS-transform op de container:
@@ -469,7 +488,7 @@ export default function Kaart({
     <div
       ref={containerRef}
       role="region"
-      aria-label="Kaart van Gouda met aanklikbare straten. Gebruik het zoekveld als toegankelijk alternatief."
+      aria-label={t.kaartLabel}
       style={{ position: "absolute", inset: 0, background: "#eae6df" }}
     />
   );

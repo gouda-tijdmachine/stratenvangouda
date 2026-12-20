@@ -9,6 +9,7 @@ import {
 } from "@/lib/straten";
 import FotoViewer from "@/components/FotoViewer";
 import { deelMetadata } from "@/lib/og";
+import { teksten, titelMetSite } from "@/lib/teksten";
 
 export const dynamicParams = false;
 
@@ -22,15 +23,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const straat = straatViaSlug(slug);
   if (!straat) return {};
-  const beschrijving = `Historische afbeeldingen van ${straat.naam} in Gouda, uit de collectie van het Streekarchief Midden-Holland.`;
+  const t = teksten();
+  const beschrijving = t.fotosBeschrijving(straat.naam);
   return {
-    title: `Beeldmateriaal van ${straat.naam}`,
+    title: t.beeldmateriaalVan(straat.naam),
     description: beschrijving,
     // Fotoselectie gaat via ?foto=; alleen de basispagina indexeren
     alternates: { canonical: `/straat/${slug}/fotos/` },
     ...deelMetadata({
       url: `/straat/${slug}/fotos/`,
-      title: `Beeldmateriaal van ${straat.naam} — Straten van Gouda`,
+      title: titelMetSite(t.beeldmateriaalVan(straat.naam)),
       description: beschrijving,
     }),
   };

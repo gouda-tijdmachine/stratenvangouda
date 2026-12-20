@@ -16,6 +16,7 @@ import LeesMeer from "@/components/LeesMeer";
 import MarkeerBezocht from "@/components/MarkeerBezocht";
 import StraatKaart from "@/components/StraatKaart";
 import { deringSorteerwaarde } from "@/lib/datum";
+import { teksten, titelMetSite } from "@/lib/teksten";
 import stijl from "./straat.module.css";
 
 export const dynamicParams = false;
@@ -27,9 +28,7 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ slug: string }> };
 
 function samenvatting(tekst: string | null): string {
-  const basis =
-    tekst ??
-    "Ontdek de herkomst en geschiedenis van deze Goudse straatnaam op Straten van Gouda.";
+  const basis = tekst ?? teksten().straatSamenvatting;
   return basis.length > 155 ? `${basis.slice(0, 152).trimEnd()}…` : basis;
 }
 
@@ -55,11 +54,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: samenvatting(straat.genoemdNaar),
     alternates: { canonical: `/straat/${slug}/` },
     openGraph: {
-      title: `${straat.naam} — Straten van Gouda`,
+      title: titelMetSite(straat.naam),
       description: samenvatting(straat.genoemdNaar),
       url: `/straat/${slug}/`,
       type: "article",
-      locale: "nl_NL",
+      locale: teksten().ogLocale,
       images: [ogAfbeelding],
     },
     twitter: { card: "summary_large_image", images: [ogAfbeelding] },
@@ -84,6 +83,7 @@ export default async function StraatPagina({ params }: Props) {
   const { slug } = await params;
   const straat = straatViaSlug(slug);
   if (!straat) notFound();
+  const t = teksten();
 
   const alleFotos = afbeeldingenVoorStraat(straat.identifier);
   // Alleen de eerste batch in de HTML; de rest wordt lazy geladen (FotoStrip)
@@ -131,17 +131,19 @@ export default async function StraatPagina({ params }: Props) {
           <div className={stijl.titelRij}>
             <h1 className={stijl.titel}>{straat.naam}</h1>
             {straat.type === "verdwenen" && (
-              <span className={stijl.verdwenenTag}>Verdwenen</span>
+              <span className={stijl.verdwenenTag}>{t.verdwenen}</span>
             )}
             {straat.sinds && (
-              <span className={stijl.sinds}>Sinds {straat.sinds}</span>
+              <span className={stijl.sinds} title={t.sindsUitleg}>
+                {t.sinds(straat.sinds)}
+              </span>
             )}
           </div>
           {straat.ligging && <p className={stijl.ligging}>{straat.ligging}</p>}
           {straat.buurten.length > 0 && (
             <p className={stijl.buurt}>
               <span className={stijl.buurtLabel}>
-                {straat.buurten.length > 1 ? "Buurten" : "Buurt"}
+                {t.buurtLabel(straat.buurten.length)}
               </span>{" "}
               {straat.buurten.join(", ")}
             </p>
@@ -151,10 +153,7 @@ export default async function StraatPagina({ params }: Props) {
         {straat.genoemdNaar ? (
           <LeesMeer tekst={straat.genoemdNaar} />
         ) : (
-          <p className={stijl.geenTekst}>
-            Over de herkomst van deze straatnaam is in de Gouda Tijdmachine nog
-            geen beschrijving beschikbaar.
-          </p>
+          <p className={stijl.geenTekst}>{t.geenBeschrijving}</p>
         )}
 
         {/* Gevoelige duiding bij een beladen straatnaam (API v1.10.0):
@@ -162,7 +161,7 @@ export default async function StraatPagina({ params }: Props) {
             straten hebben hier een waarde. */}
         {straat.problematisch && (
           <section className={stijl.problematisch}>
-            <h2 className={stijl.problematischKop}>Beladen straatnaam</h2>
+            <h2 className={stijl.problematischKop}>{t.beladenStraatnaam}</h2>
             <LeesMeer tekst={straat.problematisch} />
           </section>
         )}
@@ -172,7 +171,7 @@ export default async function StraatPagina({ params }: Props) {
         </div>
 
         <div className={stijl.blok}>
-          <DeelKnop titel={`${straat.naam} — Straten van Gouda`} />
+          <DeelKnop titel={titelMetSite(straat.naam)} />
         </div>
 
         {/* Kaartje met de straat gemarkeerd: na de tekst, vóór de afbeeldingen. */}

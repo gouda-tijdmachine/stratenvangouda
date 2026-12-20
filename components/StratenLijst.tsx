@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { normaliseer } from "@/lib/zoekindex";
+import { useTaal } from "@/lib/taal";
 import stijl from "./StratenLijst.module.css";
 
 type Item = { naam: string; slug: string; alt: string; buurten: string[] };
@@ -14,6 +15,7 @@ type Item = { naam: string; slug: string; alt: string; buurten: string[] };
  * daarnaast kan op buurt (RFP §4.3 "wijk") worden gefilterd.
  */
 export default function StratenLijst({ lijst }: { lijst: Item[] }) {
+  const { t } = useTaal();
   const [term, setTerm] = useState("");
   const [buurt, setBuurt] = useState("");
 
@@ -59,13 +61,13 @@ export default function StratenLijst({ lijst }: { lijst: Item[] }) {
       <div className={stijl.filters}>
         <div className={stijl.veldWrap}>
           <label htmlFor="stratenzoek" className={stijl.veldLabel}>
-            Zoeken
+            {t.zoekenLabel}
           </label>
           <input
             id="stratenzoek"
             type="search"
             className={stijl.zoek}
-            placeholder="Zoek op naam of buurt…"
+            placeholder={t.stratenFilterPlaceholder}
             value={term}
             onChange={(e) => setTerm(e.target.value)}
             autoComplete="off"
@@ -74,7 +76,7 @@ export default function StratenLijst({ lijst }: { lijst: Item[] }) {
         {buurten.length > 0 && (
           <div className={stijl.veldWrap}>
             <label htmlFor="buurtfilter" className={stijl.veldLabel}>
-              Buurt
+              {t.buurtLabel(1)}
             </label>
             <select
               id="buurtfilter"
@@ -82,7 +84,7 @@ export default function StratenLijst({ lijst }: { lijst: Item[] }) {
               value={buurt}
               onChange={(e) => setBuurt(e.target.value)}
             >
-              <option value="">Alle buurten</option>
+              <option value="">{t.alleBuurten}</option>
               {buurten.map((b) => (
                 <option key={b} value={b}>
                   {b}
@@ -93,11 +95,11 @@ export default function StratenLijst({ lijst }: { lijst: Item[] }) {
         )}
       </div>
       <p className={stijl.aantal} aria-live="polite">
-        {aantal} {aantal === 1 ? "straat" : "straten"}
+        {t.aantalStraten(aantal)}
       </p>
 
       {aantal === 0 ? (
-        <p className={stijl.geen}>Geen straten gevonden.</p>
+        <p className={stijl.geen}>{t.geenStratenGevonden}</p>
       ) : (
         groepen.map(([letter, items]) => (
           <section key={letter} className={stijl.groep}>

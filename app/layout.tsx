@@ -4,23 +4,25 @@ import "./globals.css";
 import { SITE_URL, OG_STANDAARD } from "@/lib/straten";
 import Matomo from "@/components/Matomo";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import { SITENAAM, STANDAARDTAAL, teksten } from "@/lib/teksten";
+
+const t = teksten();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "Straten van Gouda",
+  applicationName: SITENAAM,
   title: {
-    default: "Straten van Gouda — de geschiedenis achter elke straatnaam",
-    template: "%s — Straten van Gouda",
+    default: `${SITENAAM} — ${t.siteOndertitel}`,
+    template: `%s — ${SITENAAM}`,
   },
-  description:
-    "Ontdek waar Goudse straatnamen vandaan komen: herkomst, betekenis en historisch beeldmateriaal, verzorgd door Historische Vereniging Die Goude en het Streekarchief Midden-Holland.",
+  description: t.siteBeschrijving,
   // Standaard-deelafbeelding voor alle pagina's zonder eigen openGraph-blok
   // (startpagina, hulp, colofon). Straatpagina's zetten een eigen blok en
   // vallen terug op dezelfde afbeelding als een straat geen foto heeft.
   openGraph: {
     type: "website",
-    locale: "nl_NL",
-    siteName: "Straten van Gouda",
+    locale: t.ogLocale,
+    siteName: SITENAAM,
     url: "/",
     images: [{ url: OG_STANDAARD, width: 1200, height: 630 }],
   },
@@ -39,7 +41,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Straten van Gouda",
+    title: SITENAAM,
     statusBarStyle: "default",
   },
 };
@@ -54,10 +56,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="nl">
+    <html lang={STANDAARDTAAL}>
       <body>
         <a href="#inhoud" className="skip-link">
-          Direct naar inhoud
+          {t.naarInhoud}
         </a>
         {children}
         <Matomo />

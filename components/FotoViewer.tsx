@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type OpenSeadragon from "openseadragon";
 import { laadFotos, type Foto } from "@/lib/fotos";
 import { formatteerDatering } from "@/lib/datum";
+import { useTaal } from "@/lib/taal";
 import stijl from "./FotoViewer.module.css";
 
 /**
@@ -24,6 +25,7 @@ export default function FotoViewer({
   straatNaam: string;
   slug: string;
 }) {
+  const { t } = useTaal();
   const [fotos, setFotos] = useState<Foto[]>(eerste ? [eerste] : []);
   const [geladen, setGeladen] = useState(totaal <= 1);
   const [index, setIndex] = useState(0);
@@ -98,20 +100,18 @@ export default function FotoViewer({
 
   if (!foto) {
     return (
-      <p className="pagina">
-        Voor deze straat is nog geen beeldmateriaal beschikbaar.
-      </p>
+      <p className="pagina">{t.geenBeeldmateriaal}</p>
     );
   }
 
-  const bron = [foto.vervaardiger, formatteerDatering(foto.datering), foto.bron]
+  const bron = [foto.vervaardiger, formatteerDatering(foto.datering, t.datum), foto.bron]
     .filter(Boolean)
     .join(" · ");
 
   return (
     <div className={stijl.scherm}>
       <header className={stijl.kop}>
-        <h1 className="alleen-screenreader">Beeldmateriaal van {straatNaam}</h1>
+        <h1 className="alleen-screenreader">{t.beeldmateriaalVan(straatNaam)}</h1>
         <a href={`/straat/${slug}/`} className={stijl.terug}>
           ← {straatNaam}
         </a>
@@ -124,7 +124,7 @@ export default function FotoViewer({
         ref={containerRef}
         className={stijl.viewer}
         role="img"
-        aria-label={foto.titel ?? `Historische afbeelding van ${straatNaam}`}
+        aria-label={foto.titel ?? t.historischeAfbeeldingVan(straatNaam)}
       />
 
       <div className={stijl.knoppen}>
@@ -134,15 +134,15 @@ export default function FotoViewer({
             className={stijl.knop}
             onClick={() => gaNaar(index - 1)}
             disabled={!geladen}
-            aria-label="Vorige afbeelding"
+            aria-label={t.vorigeAfbeelding}
           >
             ‹
           </button>
         )}
-        <button type="button" className={stijl.knop} onClick={() => zoom(1.4)} aria-label="Inzoomen">
+        <button type="button" className={stijl.knop} onClick={() => zoom(1.4)} aria-label={t.inzoomen}>
           +
         </button>
-        <button type="button" className={stijl.knop} onClick={() => zoom(1 / 1.4)} aria-label="Uitzoomen">
+        <button type="button" className={stijl.knop} onClick={() => zoom(1 / 1.4)} aria-label={t.uitzoomen}>
           −
         </button>
         {totaal > 1 && (
@@ -151,7 +151,7 @@ export default function FotoViewer({
             className={stijl.knop}
             onClick={() => gaNaar(index + 1)}
             disabled={!geladen}
-            aria-label="Volgende afbeelding"
+            aria-label={t.volgendeAfbeelding}
           >
             ›
           </button>
@@ -164,7 +164,7 @@ export default function FotoViewer({
         {foto.rechten && <p className={stijl.bronRegel}>{foto.rechten}</p>}
         {foto.inventarisnummer && (
           <p className={stijl.bronRegel}>
-            Inventarisnummer: {foto.inventarisnummer}
+            {t.inventarisnummer}: {foto.inventarisnummer}
           </p>
         )}
         {foto.beeldbank && (
@@ -175,7 +175,7 @@ export default function FotoViewer({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Bekijk in de beeldbank
+              {t.bekijkInBeeldbank}
             </a>
           </p>
         )}

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { laadFotos, type Foto } from "@/lib/fotos";
 import { jaarVan, deringSorteerwaarde } from "@/lib/datum";
+import { useTaal } from "@/lib/taal";
 import stijl from "./FotoStrip.module.css";
 
 const BATCH = 24;
@@ -27,6 +28,7 @@ export default function FotoStrip({
   totaal: number;
   slug: string;
 }) {
+  const { t } = useTaal();
   const [alle, setAlle] = useState<Foto[] | null>(null);
   const [aantalZichtbaar, setAantalZichtbaar] = useState(eerste.length);
   const [sortering, setSortering] = useState<Sortering>("archief");
@@ -85,21 +87,21 @@ export default function FotoStrip({
   if (!totaal) return null;
 
   return (
-    <section aria-label={`Beeldmateriaal, ${totaal} afbeeldingen`}>
+    <section aria-label={t.beeldmateriaalLabel(totaal)}>
       <div className={stijl.balk}>
         <h2 className={stijl.kop}>
-          Beeldmateriaal <span className={stijl.aantal}>({totaal})</span>
+          {t.beeldmateriaal} <span className={stijl.aantal}>({totaal})</span>
         </h2>
         {totaal > 1 && (
           <label className={stijl.sorteer}>
-            <span className="alleen-screenreader">Afbeeldingen sorteren</span>
+            <span className="alleen-screenreader">{t.afbeeldingenSorteren}</span>
             <select
               value={sortering}
               onChange={(e) => kiesSortering(e.target.value as Sortering)}
             >
-              <option value="archief">Volgorde archief</option>
-              <option value="oud">Oudste eerst</option>
-              <option value="nieuw">Nieuwste eerst</option>
+              <option value="archief">{t.sorteerArchief}</option>
+              <option value="oud">{t.sorteerOud}</option>
+              <option value="nieuw">{t.sorteerNieuw}</option>
             </select>
           </label>
         )}
@@ -116,7 +118,7 @@ export default function FotoStrip({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={foto.thumbnail}
-                  alt={foto.titel ?? "Historische afbeelding"}
+                  alt={foto.titel ?? t.historischeAfbeelding}
                   loading="lazy"
                   width={200}
                   height={200}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { useTaal } from "@/lib/taal";
 import stijl from "./LeesMeer.module.css";
 
 const GRENS = 420;
@@ -12,6 +13,7 @@ const GRENS = 420;
  * sinds v1.10.0). Geen tabellen.
  */
 export default function LeesMeer({ tekst }: { tekst: string }) {
+  const { t } = useTaal();
   const [open, setOpen] = useState(false);
   const lang = tekst.length > GRENS;
 
@@ -37,7 +39,7 @@ export default function LeesMeer({ tekst }: { tekst: string }) {
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? "Lees minder" : "Lees meer"}
+          {open ? t.leesMinder : t.leesMeer}
         </button>
       )}
     </div>

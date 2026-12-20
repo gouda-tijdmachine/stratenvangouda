@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import { alleStraten, OG_STANDAARD } from "@/lib/straten";
 import StratenLijst from "@/components/StratenLijst";
+import { SITENAAM, teksten, titelMetSite } from "@/lib/teksten";
+
+const t = teksten();
 
 export const metadata: Metadata = {
-  title: "Alle straten",
-  description:
-    "Alfabetische lijst van alle Goudse straten, met een directe link naar de herkomst en geschiedenis van elke straatnaam.",
+  title: t.alleStraten,
+  description: t.stratenBeschrijving,
   alternates: { canonical: "/straten/" },
   // Volledig openGraph-blok (incl. eigen url en de vaste deelafbeelding), zodat
   // og:url naar deze pagina wijst en niet naar de startpagina.
   openGraph: {
-    title: "Alle straten — Straten van Gouda",
-    description:
-      "Alfabetische lijst van alle Goudse straten met een directe link naar elke straatpagina.",
+    title: titelMetSite(t.alleStraten),
+    description: t.stratenOgBeschrijving,
     url: "/straten/",
     type: "website",
-    locale: "nl_NL",
-    siteName: "Straten van Gouda",
+    locale: t.ogLocale,
+    siteName: SITENAAM,
     images: [{ url: OG_STANDAARD, width: 1200, height: 630 }],
   },
   twitter: { card: "summary_large_image", images: [OG_STANDAARD] },
@@ -34,12 +35,8 @@ export default function StratenPagina() {
 
   return (
     <main id="inhoud" className="pagina">
-      <h1>Alle straten</h1>
-      <p>
-        Alle {lijst.length} straten van Gouda op alfabetische volgorde. Tik op
-        een straat voor de herkomst en geschiedenis van de naam. Zoek hieronder
-        op naam of buurt, of filter op een buurt.
-      </p>
+      <h1>{t.alleStraten}</h1>
+      <p>{t.stratenIntro(lijst.length)}</p>
       <StratenLijst lijst={lijst} />
     </main>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTaal } from "@/lib/taal";
 import stijl from "./DeelKnop.module.css";
 
 /**
@@ -8,6 +9,7 @@ import stijl from "./DeelKnop.module.css";
  * mailto op desktop (RFP §6.6). Geen social-plugins van derden.
  */
 export default function DeelKnop({ titel }: { titel: string }) {
+  const { t } = useTaal();
   const [melding, setMelding] = useState<string | null>(null);
 
   const deel = async () => {
@@ -23,7 +25,7 @@ export default function DeelKnop({ titel }: { titel: string }) {
     }
     try {
       await navigator.clipboard.writeText(url);
-      setMelding("Link gekopieerd naar het klembord");
+      setMelding(t.linkGekopieerd);
     } catch {
       window.location.href = `mailto:?subject=${encodeURIComponent(
         titel
@@ -41,7 +43,7 @@ export default function DeelKnop({ titel }: { titel: string }) {
           <circle cx="18" cy="19" r="3" />
           <path d="m8.6 10.7 6.8-3.9M8.6 13.3l6.8 3.9" />
         </svg>
-        Delen
+        {t.delen}
       </button>
       <span role="status" aria-live="polite" className={stijl.melding}>
         {melding}

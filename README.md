@@ -148,6 +148,33 @@ npm run serve  # de statische export uit out/ lokaal serveren
 Statische teksten bewerken: `content/colofon.md` en `content/hulp.md`
 (gewone Markdown; wijzigingen zijn zichtbaar na een nieuwe build).
 
+### Teksten en vertalingen
+
+Alle vaste UI-teksten (knoppen, labels, aria-labels, meldingen, metadata)
+staan in een woordenboek in `lib/teksten/`, één bestand per taal: `nl.ts`,
+`en.ts`, `de.ts` en `fr.ts`. De vorm staat in `lib/teksten/types.ts`.
+Componenten bevatten geen vaste teksten meer.
+
+- **Server Components** (pagina's, metadata): `const t = teksten();` uit
+  `@/lib/teksten`. Die renderen in `STANDAARDTAAL` (`"nl"`).
+- **Client Components**: `const { t } = useTaal();` uit `@/lib/taal`. Binnen
+  een `TaalProvider` (nu alleen de homepage) volgt dat de gekozen taal;
+  daarbuiten geeft `useTaal()` de `STANDAARDTAAL`.
+- **Nieuwe tekst**: sleutel toevoegen aan `types.ts` en aan alle vier de
+  taalbestanden. Elk taalbestand eindigt op `satisfies Teksten`, dus de build
+  (`npx tsc --noEmit`) faalt als een taal een sleutel mist. Teksten met een
+  variabele of meervoud zijn functies, bijv. `sinds(jaar)` of `aantalStraten(n)`.
+
+Wat nog **niet** meertalig werkt:
+
+- Er is geen taal in de URL (bijv. `/en/straat/...`). De statische export is
+  daardoor alleen Nederlands, er zijn geen `hreflang`-links en zonder
+  JavaScript is alles Nederlands. Alleen de homepage wisselt client-side van
+  taal, en de taalkiezer (`components/TaalWissel.tsx`) is verborgen.
+- Inhoud uit de Gouda Tijdmachine (straatbeschrijvingen, ligging, fototitels),
+  `content/colofon.md`, `content/hulp.md` en `public/manifest.webmanifest`
+  zijn alleen Nederlands.
+
 ## Beheer door Die Goude (zonder ontwikkelaar)
 
 ### 1. Een wijziging van de repository naar de live site
@@ -200,6 +227,9 @@ een link.)
   ARK-identifier** ("Cinqe erf"); het sync-script dedupliceert en slaat
   detailloze straten met alleen kaartinformatie op. Gemeld bij Gouda Tijdmachine.
 - **Verdwenen straten** worden al gesynchroniseerd maar niet getoond (v2 in het RFP).
+- **Meertaligheid** is voorbereid (alle UI-teksten in vier talen in
+  `lib/teksten/`), maar de site wordt alleen in het Nederlands geëxporteerd.
+  Zie "Teksten en vertalingen" onder Ontwikkeling.
 - De kaartlijnen zijn met de canvas-renderer niet per stuk met het toetsenbord
   focusbaar; het zoekveld is het volwaardige, toegankelijke alternatief. Zie het
   toegankelijkheidsoverzicht (`docs/TOEGANKELIJKHEID.md`) voor de volledige

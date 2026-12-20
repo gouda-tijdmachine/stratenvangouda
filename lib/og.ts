@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { OG_STANDAARD } from "./straten";
+import { SITENAAM, teksten } from "./teksten";
 
 /**
  * Open Graph/Twitter-metadata met de vaste Die Goude-deelafbeelding en een
@@ -19,8 +20,8 @@ export function deelMetadata(opts: {
       description: opts.description,
       url: opts.url,
       type: "website",
-      locale: "nl_NL",
-      siteName: "Straten van Gouda",
+      locale: teksten().ogLocale,
+      siteName: SITENAAM,
       images: [{ url: OG_STANDAARD, width: 1200, height: 630 }],
     },
     twitter: { card: "summary_large_image", images: [OG_STANDAARD] },

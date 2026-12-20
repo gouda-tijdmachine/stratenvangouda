@@ -12,7 +12,7 @@ type Resultaat = { item: IndexItem; afstand: number };
 type Props = {
   /** Overschrijft de standaard pill-knop, bijv. om als onderbalk-tab te tonen. */
   className?: string;
-  /** Label naast het icoon (kort in de onderbalk). */
+  /** Label naast het icoon (kort in de onderbalk); standaard t.stratenInBuurt. */
   label?: string;
   /** Aangeroepen bij een klik: laat bijv. de kaart naar de live locatie inzoomen. */
   onStart?: () => void;
@@ -25,7 +25,7 @@ type Props = {
  */
 export default function GpsKnop({
   className,
-  label = "Straten in mijn buurt",
+  label,
   onStart,
 }: Props) {
   const { t } = useTaal();
@@ -103,7 +103,7 @@ export default function GpsKnop({
           <path d="M12 21c-4-4.5-7-8-7-11.5a7 7 0 1 1 14 0C19 13 16 16.5 12 21z" />
           <circle cx="12" cy="9.5" r="2.5" />
         </svg>
-        {label}
+        {label ?? t.stratenInBuurt}
       </button>
 
       {/* Via een portal naar <body> zodat de gecentreerde modal niet gevangen
