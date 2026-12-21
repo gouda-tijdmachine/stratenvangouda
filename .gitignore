@@ -16,3 +16,6 @@ public/data/
 .vercel
 
 .vercel
+
+# lokale instructies voor de AI-assistent, niet in de repository
+CLAUDE.md
