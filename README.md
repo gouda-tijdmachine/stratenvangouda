@@ -199,13 +199,15 @@ De site is er in vier talen. Elke pagina wordt per taal statisch gebouwd:
 
 Wat **niet** vertaald wordt of nog niet werkt:
 
-- Inhoud uit de Gouda Tijdmachine: de API levert de "genoemd naar"-tekst ook
-  in het Engels, Duits en Frans (`genoemd_naar_en/_de/_fr`), en die staat op
-  de anderstalige straatpagina's en in hun meta-beschrijving. Voor `ligging`
-  en `problematisch` (beladen-duiding) heeft de API ook taalvelden, maar die
-  zijn nog leeg; tot ze gevuld zijn toont de site per veld de Nederlandse
-  tekst, met `lang="nl"`. Een nieuwe sync plus build is genoeg zodra de API ze
-  vult. Buurtnamen, fototitels en rechten zijn alleen Nederlands.
+- Inhoud uit de Gouda Tijdmachine: de API levert "genoemd naar", `ligging` en
+  `problematisch` (beladen-duiding) ook in het Engels, Duits en Frans
+  (`genoemd_naar_en/_de/_fr`, `ligging_*`, `problematisch_*`; sinds
+  21 december 2026 voor alle huidige straten die de Nederlandse tekst hebben).
+  Die staan op de anderstalige straatpagina's, "genoemd naar" ook in hun
+  meta-beschrijving. Ontbreekt een vertaling, dan toont de site per veld de
+  Nederlandse tekst, met `lang="nl"`. Nieuwe vertalingen in de API verschijnen
+  pas na een sync plus build. Buurtnamen, fototitels en rechten zijn alleen
+  Nederlands.
 - De taalkiezer staat alleen op de homepage, niet op straat- of hulppagina's.
 - Doorsturen gebeurt in de browser (de site is statisch, er is geen server die
   de Accept-Language-header leest): de Nederlandse homepage is heel even
