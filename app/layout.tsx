@@ -55,6 +55,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="nl">
+      <head>
+        {/* Verbinding met de kaart- en fotoserver alvast opzetten: eerste
+            kaarttegel en eerste foto komen dan sneller binnen. */}
+        <link rel="preconnect" href="https://service.pdok.nl" />
+        <link rel="preconnect" href="https://images.memorix.nl" />
+      </head>
       <body>
         <a href="#inhoud" className="skip-link">
           Direct naar inhoud
